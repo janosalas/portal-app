@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Strong & Fit">
+<meta name="theme-color" content="#000000">
+<title>Strong &amp; Fit</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.json">
+<style>
+body{margin:0;background:#000;color:#fff;font:18px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100vh;gap:16px;text-align:center;padding:env(safe-area-inset-top) 20px env(safe-area-inset-bottom)}
+button{font:inherit;padding:14px 28px;border-radius:12px;border:0;background:#fff;color:#000}
+small{opacity:.6}
+</style></head><body>
+<div>Prueba de página propia</div>
+<div id="n" style="font-size:48px">…</div>
+<button id="b">Sumar 1</button>
+<small>El número se guarda en este dispositivo. Ciérrala y ábrela de nuevo: debe seguir igual.</small>
+<script>
+var k='pp_prueba',v=parseInt(localStorage.getItem(k)||'0',10);
+function p(){document.getElementById('n').textContent=v}
+document.getElementById('b').onclick=function(){v++;localStorage.setItem(k,v);p()};p();
+</script></body></html>
