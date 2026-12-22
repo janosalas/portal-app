@@ -98,8 +98,12 @@
   .serie input { width: 100%; padding: 8px 4px; font: inherit; text-align: center; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 6px; }
   .serie input:disabled { opacity: .5; }
   .comentario { margin-top: 6px; }
-  .masSerie { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin: 4px auto 6px; padding: 0 0 2px; font: inherit; font-size: 26px; line-height: 1; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 50%; cursor: pointer; }
-  .masSerie { position: relative; left: 22px; }   /* centro de las casillas: sin contar la columna del numero (38 + 3 + 4 px) */
+  .masSerie { display: block; width: calc(100% - 45px); margin: 4px 0 6px 45px; padding: 10px 0; font: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; cursor: pointer; }   /* mismo ancho que las casillas: sin la columna del numero (38 + 3 + 4 px) */
+  .serie .camSerie { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; padding: 0; color: var(--suave); background: none; border: 0; cursor: pointer; }
+  .serie .camSerie svg { width: 28px; height: 28px; }
+  .serie .camSerie.ok { color: #6fd08c; }
+  .serie .camSerie:disabled { opacity: .5; }
+  .serie .casilla.cam { flex: 0 0 40px; }
   .masSerie[hidden] { display: none; }
   .ejercicio .cabeza { position: relative; }
   .cambiar { margin-left: auto; flex: 0 0 38px; width: 38px; height: 38px; padding: 0; font: inherit; font-size: 18px; line-height: 1; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 50%; cursor: pointer; }
@@ -121,6 +125,20 @@
   .chatBtn[hidden], .chatPanel[hidden], .chatNum[hidden], .chatEtq[hidden], .chatForm[hidden] { display: none; }
   .chatNum { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d93a34; color: #fff; font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; }
   .chatBtn .chatNum { position: absolute; top: -4px; right: -4px; }
+  .descPill { position: fixed; left: max(16px, calc(50vw - 200px)); bottom: 94px; z-index: 11; min-width: 96px; height: 54px; padding: 0 18px; font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid var(--borde); border-radius: 999px; background: var(--tarjeta); color: var(--texto); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); cursor: pointer; }
+  .descPill.corre { border-color: var(--acento); color: var(--acento); } .descPill.listo { background: var(--ok); color: var(--acento-texto); }
+  .descPill[hidden] { display: none; }
+  .descPanel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .7); }
+  .descCerrar { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; font-size: 22px; background: none; border: 0; color: var(--suave); }
+  .descCaja strong { display: block; padding: 0 36px; }
+  .descCaja { position: relative; box-sizing: border-box; width: 100%; max-width: 640px; padding: 16px 16px 28px; text-align: center; background: var(--tarjeta); border-radius: 18px 18px 0 0; }
+  .ruedas { display: flex; justify-content: center; gap: 24px; margin: 12px 0; }
+  .ruedaCaja { display: flex; align-items: center; gap: 8px; color: var(--suave); }
+  .rueda { width: 76px; height: 200px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--texto); background: linear-gradient(transparent 80px, var(--fondo) 80px, var(--fondo) 120px, transparent 120px); }
+  .rueda::-webkit-scrollbar { display: none; }
+  .rueda div { height: 40px; line-height: 40px; scroll-snap-align: center; }
+  .descBotones { display: flex; align-items: stretch; gap: 12px; }
+  .descBotones button.primario { flex: 1 1 0; width: auto; margin: 0; min-height: 52px; }
   .chatPanel { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--fondo); }
   .chatCabeza { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; background: var(--tarjeta); border-bottom: 1px solid var(--borde); }
   .chatCabeza strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
@@ -142,6 +160,12 @@
   .chatEtq button { flex: none; width: 36px; height: 32px; border: 0; background: none; color: var(--texto); cursor: pointer; }
   .chatEscribir { display: flex; align-items: flex-end; gap: 8px; }
   .chatEscribir textarea { flex: 1; min-width: 0; max-height: 132px; resize: none; }
+  .chatFoto { flex: none; width: 44px; height: 48px; padding: 0; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); color: var(--texto); cursor: pointer; }
+  .chatFoto svg { width: 24px; height: 24px; }
+  .chatFoto:disabled { opacity: .5; }
+  .chatGlobo img { display: block; max-width: 100%; max-height: 220px; margin: 4px 0; border-radius: 8px; }
+  .chatGlobo img.grande { max-height: none; }
+  .chatGlobo .guardarFoto { font-size: 13px; color: #a9d2ff; }
   .chatEnviar { flex: none; height: 48px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--acento); color: var(--acento-texto); font-weight: 700; cursor: pointer; }
   .chatEnviar:disabled { opacity: .5; }
   .comentario textarea.falta { border-color: #e74c3c; outline: 2px solid #e74c3c; }
@@ -620,6 +644,7 @@
   </nav>
 
   <!-- Chat: botón flotante sobre la barra de abajo y panel a pantalla completa -->
+  <button type="button" id="descPill" class="descPill" aria-label="Temporizador de descanso" hidden></button>
   <button type="button" id="chatBtn" class="chatBtn" aria-label="Abrir el chat" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17h-8l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5zM7.5 9h9M7.5 12.5h6"/></svg><span id="chatNum" class="chatNum" hidden></span></button>
   <div id="chatPanel" class="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden>
     <div class="chatCabeza">
@@ -632,6 +657,7 @@
       <div id="chatAviso" class="chatAviso" role="alert" hidden></div>
       <div id="chatEtq" class="chatEtq" hidden><span id="chatEtqTxt"></span><button type="button" id="chatEtqX" aria-label="Quitar la etiqueta">✕</button></div>
       <div class="chatEscribir">
+        <button type="button" id="chatFoto" class="chatFoto" aria-label="Enviar una foto"></button>
         <textarea id="chatTxt" rows="1" maxlength="1000" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
         <button type="submit" id="chatEnviar" class="chatEnviar">Enviar</button>
       </div>
@@ -949,6 +975,7 @@ var Evolucion = (function () {
     $('navDep').hidden = !ent;
     $('navInicio').disabled = $('navProg').disabled = $('navNut').disabled = !ind; $('navSesion').disabled = !estado.planilla;   // la grupal solo tiene sesión
     window.scrollTo(0, 0);
+    descPintar();
   }
 
   /** Si el servidor dice que la sesion murio, vuelve a entrar. Devuelve true si la respuesta sirve. */
@@ -963,6 +990,7 @@ var Evolucion = (function () {
   function cerrarLocal() {
     cacheDia = {}; pidiendo = {}; olvidarSecciones(); ingreso = null; vaciar($('formIngreso'));
     chatOlvidar();
+    descDetener(); desc.hay = false; $('descPill').hidden = true;
     guardarToken(null); estado.token = null; estado.datos = null; estado.ref = null; estado.planilla = null;
     $('clave').value = ''; vaciar($('accResultado')); $('accResultado').hidden = true;
     pasoLogin('formMenu'); mostrar('pLogin');
@@ -1746,6 +1774,7 @@ var Evolucion = (function () {
     $('cardFinalizar').hidden = trancado || estado.descanso || soloMirar() || futuro();
     // «Listo por hoy ✓»: hoy, con el wellness enviado y la sesion finalizada.
     $('listoHoy').hidden = !(estado.fecha === estado.datos.hoy && estado.wellnessListo && estado.finalizadoDia);
+    descPintar();
   }
 
   function cargarDia(vivo) {
@@ -1845,6 +1874,66 @@ var Evolucion = (function () {
     avance.txt.textContent = llenas + ' de ' + total + ' series anotadas';
     avance.relleno.style.width = (total ? Math.round(llenas * 100 / total) : 0) + '%';
   }
+
+  /* ---------- temporizador de descanso (2026-12-21) ----------
+     Parte solo al anotar la medida principal de una serie, con el «descanso» (s) del plan.
+     El tiempo que cambia el entrenador queda en este teléfono, por planilla y ejercicio. */
+  var desc = { fin: 0, ej: '', seg: 0, ref: null, hay: false, tic: null };
+  function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
+  function descClave(ej) { return 'pp_desc|' + estado.ref + '|' + ej; }
+  function descSeg(ej, plan) {
+    try { var v = parseInt(localStorage.getItem(descClave(ej)), 10); if (v > 0) return v; } catch (e) { /* sin almacenamiento */ }
+    return parseInt(plan, 10) || 0;
+  }
+  function descDetener() { clearInterval(desc.tic); desc.fin = 0; }
+  function descIniciar(ej, seg) {
+    desc.ej = ej; desc.seg = seg; descDetener();
+    if (seg > 0) { desc.fin = Date.now() + seg * 1000; desc.tic = setInterval(descPintar, 250); }
+    descPintar();
+  }
+  function descPintar() {
+    var p = $('descPill'), queda = desc.fin ? Math.ceil((desc.fin - Date.now()) / 1000) : 0;
+    if (desc.fin && queda <= 0) {
+      queda = 0;
+      if (desc.tic) { clearInterval(desc.tic); desc.tic = null; if (navigator.vibrate) navigator.vibrate([300, 120, 300]); setTimeout(function () { if (!desc.tic) { desc.fin = 0; descPintar(); } }, 8000); }
+    }
+    var ent = !!estado.datos && estado.datos.rol === 'entrenador';
+    p.hidden = $('pHoy').hidden || $('sesiones').hidden || desc.ref !== estado.ref || !desc.hay || !(desc.fin || desc.seg || ent);
+    p.textContent = mmss(desc.fin ? queda : desc.seg);
+    p.className = 'descPill' + (desc.fin ? (queda ? ' corre' : ' listo') : '');
+  }
+  /** Rueda de números que se desliza, como la del temporizador del iPhone. */
+  function rueda(max, valor, rotulo) {
+    var lista = h('div', { clase: 'rueda', tabindex: '0', 'aria-label': rotulo });
+    for (var i = 0; i <= max; i++) lista.appendChild(h('div', { texto: ('0' + i).slice(-2) }));
+    return { nodo: h('div', { clase: 'ruedaCaja' }, [lista, h('span', { texto: rotulo })]),
+      poner: function () { lista.scrollTop = valor * 40; },
+      leer: function () { return Math.max(0, Math.min(max, Math.round(lista.scrollTop / 40))); } };
+  }
+  function descEditar() {
+    var ej = desc.ej, min = rueda(15, Math.min(15, Math.floor(desc.seg / 60)), 'min'), sg = rueda(59, desc.seg % 60, 'seg');
+    var fondo = h('div', { clase: 'descPanel' });
+    var cerrar = function () { fondo.parentNode.removeChild(fondo); };
+    var boton = function (texto, clase, hacer) { var b = h('button', { clase: clase, type: 'button', texto: texto }); b.addEventListener('click', function () { hacer(); cerrar(); }); return b; };
+    var equis = boton('✕', 'descCerrar', function () {});
+    equis.setAttribute('aria-label', 'Cerrar');
+    var botones = [boton('Detener', 'primario segundo', function () { descDetener(); descPintar(); })];
+    botones[0].disabled = !desc.fin;
+    botones.push(boton('Iniciar', 'primario', function () {
+      var s = min.leer() * 60 + sg.leer();
+      try { if (s) localStorage.setItem(descClave(ej), String(s)); else localStorage.removeItem(descClave(ej)); } catch (e) { /* sin almacenamiento */ }
+      descIniciar(ej, s);
+    }));
+    fondo.appendChild(h('div', { clase: 'descCaja' }, [equis, h('strong', { texto: 'Descanso · ' + ej }),
+      h('div', { clase: 'ruedas' }, [min.nodo, sg.nodo]), h('div', { clase: 'descBotones' }, botones)]));
+    document.body.appendChild(fondo);
+    min.poner(); sg.poner();
+  }
+  $('descPill').addEventListener('click', function () {
+    if (estado.datos.rol === 'entrenador') descEditar();
+    else if (desc.fin) { descDetener(); descPintar(); }
+    else descIniciar(desc.ej, desc.seg);
+  });
 
   /** Un ejercicio: datos del plan (con el ajuste), video y una fila de entrada por serie. */
   function pintarEjercicio(e, filasSerie, num) {
@@ -2001,7 +2090,29 @@ var Evolucion = (function () {
       linea.addEventListener('input', marcar);
       marcar();
       if (bloqueado) linea.appendChild(h('span', { clase: 'detalle', texto: 'anotada por tu entrenador' }));
-      var fs = { e: e, n: n, refs: refs, bloqueado: bloqueado, inicial: CAMPOS.map(function (c) { return refs[c[0]].value; }).join('|'),
+      else if (!soloMirar() && !futuro()) {   // cámara de la serie: la foto va al chat con la etiqueta «Día · Ejercicio · serie n»
+        var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Enviar una foto al chat', 'aria-label': 'Enviar una foto de la serie ' + n });
+        bC.appendChild(iconoCamara());
+        bC.addEventListener('click', function () {
+          elegirFoto(function (file) {
+            chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
+            bC.disabled = true;
+            enviarFoto(estado.ref, file, chatEtiqueta()).then(function (ok) { bC.disabled = false; bC.classList.toggle('ok', ok); });
+          });
+        });
+        linea.appendChild(conRotulo(bC, '\u00a0', false, false)); linea.lastChild.classList.add('cam');
+      }
+      // Descanso: parte al anotar la medida principal (reps o tiempo; si el tipo no las usa, la primera casilla).
+      var prin = e.esTiempo && !bloqueado ? Array.prototype.slice.call(linea.querySelectorAll('.tiempo input')) : [refs[verC.indexOf('reps') >= 0 ? 'reps' : verC[0]]];
+      var lleno = function () { return prin.some(function (x) { return x && String(x.value || '').trim() !== ''; }); };
+      var hecho = null;
+      linea.addEventListener('input', function (ev) {
+        if (prin.indexOf(ev.target) < 0) return;
+        var ahora = lleno();
+        if (ahora && !hecho) descIniciar(dato(e.ejercicio), descSeg(dato(e.ejercicio), e.descanso));
+        hecho = ahora;
+      });
+      var fs = { e: e, n: n, anotada: function () { hecho = lleno(); }, refs: refs, bloqueado: bloqueado, inicial: CAMPOS.map(function (c) { return refs[c[0]].value; }).join('|'),
         cuenta: n <= (planN || maxN), conCarga: conCarga, claves: claves };
       filasSerie.push(fs); filasEj.push(fs);
       tabla.appendChild(linea);
@@ -2014,6 +2125,11 @@ var Evolucion = (function () {
       while (maxN < masBorr) ponerSerie(++maxN);
     } catch (err) { /* sin borrador */ }
     var repuesto = borrReponer(ctx.bk, repos);   // lo anotado y no guardado vuelve a su casilla
+    filasEj.forEach(function (f) { f.anotada(); });   // lo que ya estaba no dispara el descanso
+    if (!soloMirar() && !desc.hay) {
+      desc.hay = true; desc.ref = estado.ref;
+      if (!desc.fin) { desc.ej = dato(e.ejercicio); desc.seg = descSeg(desc.ej, e.descanso); }
+    }
     var completo = revisarCheck();
     if (repuesto) programarAuto(completo);
     var txtMas = 'Más datos (' + extraC.map(function (k) { return etq[k][1]; }).join(', ') + ')';
@@ -2026,7 +2142,7 @@ var Evolucion = (function () {
     fila.appendChild(tabla); fila.appendChild(bm);
     // «+ Serie» (portal online, 2026-12-18): una serie más bajo la última, hasta 12; sube la meta del ejercicio.
     if (!soloMirar()) {
-      var bMas = h('button', { clase: 'masSerie', type: 'button', texto: '+', title: 'Agregar serie', 'aria-label': 'Agregar serie' });
+      var bMas = h('button', { clase: 'masSerie', type: 'button', texto: '+ Serie', title: 'Agregar serie', 'aria-label': 'Agregar serie' });
       bMas.hidden = maxN >= 12;
       bMas.addEventListener('click', function () {
         if (maxN >= 12) return;
@@ -2570,6 +2686,8 @@ var Evolucion = (function () {
     pintarSemana(d.semanaDias, d.fecha);
     var cont = $('sesiones'); vaciar(cont);
     avance = { filas: [], txt: null, relleno: null };
+    if (desc.ref !== estado.ref) descDetener();   // otro deportista: su descanso no sigue
+    desc.hay = false;
     comentariosPend = []; cambiosPend = [];
     var sesiones = d.sesiones;
     estado.descanso = esDescanso(d);
@@ -2669,6 +2787,7 @@ var Evolucion = (function () {
     }
     actualizarAvance();
     actualizarBloqueo();
+    descPintar();
   }
 
   /* ---------- wellness ---------- */
@@ -2990,6 +3109,57 @@ var Evolucion = (function () {
       if (!chat.ult) chat.ult = -1;   // al volver la conexión se piden de nuevo solos
     });
   }
+  /* ---------- fotos del chat (entrega 1) ---------- */
+  function iconoCamara() {
+    var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z');
+    p.setAttribute('fill', 'currentColor'); s.appendChild(p); return s;
+  }
+  /** Abre cámara o galería; llama a alElegir(archivo). */
+  function elegirFoto(alElegir) {
+    var i = h('input', { type: 'file', accept: 'image/*' });
+    i.style.display = 'none'; document.body.appendChild(i);
+    i.addEventListener('change', function () { var f = i.files && i.files[0]; if (i.parentNode) i.parentNode.removeChild(i); if (f) alElegir(f); });
+    i.click();
+  }
+  /** Achica a 1920 px y entrega {b64} en JPEG. */
+  function achicarFoto(file) {
+    return new Promise(function (ok, mal) {
+      var url = URL.createObjectURL(file), im = new Image();
+      im.onload = function () {
+        var k = Math.min(1, 1920 / Math.max(im.naturalWidth, im.naturalHeight)), c = document.createElement('canvas');
+        c.width = Math.round(im.naturalWidth * k); c.height = Math.round(im.naturalHeight * k);
+        c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+        c.toBlob(function (b) {
+          if (!b) { mal(new Error('foto')); return; }
+          var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(',')[1]); }; fr.onerror = function () { mal(new Error('foto')); }; fr.readAsDataURL(b);
+        }, 'image/jpeg', 0.85);
+      };
+      im.onerror = function () { URL.revokeObjectURL(url); mal(new Error('foto')); };
+      im.src = url;
+    });
+  }
+  /** Envía la foto al chat de ref. Promesa: true si salió. */
+  function enviarFoto(ref, file, etq) {
+    aviso('Enviando la foto…');
+    return achicarFoto(file).then(function (b64) {
+      return llamar('portalChatFoto', estado.token, ref, etq || '', 'image/jpeg', b64);
+    }).then(function (r) {
+      if (r && r.ok) { aviso('Foto enviada al chat.', 'ok'); chat.ult = 0; if (chat.abierto && chat.ref === ref) chatPintar(r); return true; }
+      if (!revisar(r)) return false;
+      aviso(r && r.error ? r.error : 'No se pudo enviar la foto.', 'error'); return false;
+    }, function () { aviso('No se pudo enviar la foto. Revisa la conexión e intenta de nuevo.', 'error'); return false; });
+  }
+  var fotosChat = {};   // id -> data URL (en memoria)
+  function chatFotoPonerEn(img, a, ref) {
+    if (fotosChat[a]) { img.src = fotosChat[a]; return; }
+    llamar('portalChatArchivo', estado.token, ref, a).then(function (r) {
+      if (r && r.ok) { fotosChat[a] = 'data:' + r.mime + ';base64,' + r.b64; img.src = fotosChat[a]; }
+      else img.alt = 'No se pudo cargar la foto';
+    }, function () { img.alt = 'No se pudo cargar la foto'; });
+  }
   function chatPintar(r) {
     var l = $('chatLista'), abajo = chat.ult <= 0 || l.scrollHeight - l.scrollTop - l.clientHeight < 80, antes = '';
     var dos = function (n) { return ('0' + n).slice(-2); };
@@ -3000,7 +3170,12 @@ var Evolucion = (function () {
       if (dia !== antes) { l.appendChild(h('div', { clase: 'chatFecha', texto: dia })); antes = dia; }
       var g = h('div', { clase: 'chatGlobo' + (m.yo ? ' mio' : '') });
       if (m.etq || m.com) g.appendChild(h('div', { clase: 'etq', texto: (m.com ? 'Observación' + (m.etq ? ' · ' : '') : '') + m.etq }));
-      g.appendChild(h('div', { texto: m.texto }));
+      if (m.a) {
+        var im = h('img', { alt: 'Cargando foto…' }), gf = h('a', { clase: 'guardarFoto', texto: 'Guardar', href: '#' });
+        im.addEventListener('click', function () { im.classList.toggle('grande'); });
+        gf.addEventListener('click', function (ev) { if (!fotosChat[m.a]) { ev.preventDefault(); return; } gf.href = fotosChat[m.a]; gf.download = 'foto.jpg'; });
+        g.appendChild(im); g.appendChild(gf); chatFotoPonerEn(im, m.a, chat.ref);
+      } else g.appendChild(h('div', { texto: m.texto }));
       g.appendChild(h('div', { clase: 'hora', texto: dos(d.getHours()) + ':' + dos(d.getMinutes()) }));
       l.appendChild(g);
     });
@@ -3027,6 +3202,14 @@ var Evolucion = (function () {
     if (etq) chatAbrir(estado.ref, etq);
     else if (estado.datos.rol !== 'entrenador' && (estado.ref || ps.length === 1)) chatAbrir(estado.ref || ps[0].ref, '');
     else { chatVerLista(); chatMirar(); }
+  });
+  $('chatFoto').appendChild(iconoCamara());
+  $('chatFoto').addEventListener('click', function () {
+    var ref = chat.ref; if (!ref) return;
+    elegirFoto(function (file) {
+      var b = $('chatFoto'), etq = chat.etq; b.disabled = true;
+      enviarFoto(ref, file, etq).then(function (ok) { b.disabled = false; if (ok) { chat.etq = ''; $('chatEtq').hidden = true; } });
+    });
   });
   $('chatCerrar').addEventListener('click', chatCerrar);
   $('chatAtras').addEventListener('click', chatVerLista);
