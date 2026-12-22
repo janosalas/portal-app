@@ -128,6 +128,11 @@
   .descPill { position: fixed; left: max(16px, calc(50vw - 200px)); bottom: 94px; z-index: 11; min-width: 96px; height: 54px; padding: 0 18px; font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid var(--borde); border-radius: 999px; background: var(--tarjeta); color: var(--texto); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); cursor: pointer; }
   .descPill.corre { border-color: var(--acento); color: var(--acento); } .descPill.listo { background: var(--ok); color: var(--acento-texto); }
   .descPill[hidden] { display: none; }
+  .descPill { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px 0 14px; }
+  .descPill .aro { width: 30px; height: 30px; flex: none; fill: none; stroke-width: 3.5; }
+  .descPill .aro circle { stroke: #5b6b80; }
+  .descPill .aro .arco { stroke: var(--acento); stroke-dasharray: 100; transition: stroke-dashoffset .25s linear; }
+  .descPill.listo .aro circle { stroke: currentColor; }
   .descPanel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .7); }
   .descCerrar { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; font-size: 22px; background: none; border: 0; color: var(--suave); }
   .descCaja strong { display: block; padding: 0 36px; }
@@ -644,7 +649,7 @@
   </nav>
 
   <!-- Chat: botón flotante sobre la barra de abajo y panel a pantalla completa -->
-  <button type="button" id="descPill" class="descPill" aria-label="Temporizador de descanso" hidden></button>
+  <button type="button" id="descPill" class="descPill" aria-label="Temporizador de descanso" hidden><svg class="aro" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><circle id="descArco" class="arco" cx="12" cy="12" r="9.5" pathLength="100" transform="rotate(-90 12 12)"></circle></svg><span id="descTxt"></span></button>
   <button type="button" id="chatBtn" class="chatBtn" aria-label="Abrir el chat" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17h-8l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5zM7.5 9h9M7.5 12.5h6"/></svg><span id="chatNum" class="chatNum" hidden></span></button>
   <div id="chatPanel" class="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden>
     <div class="chatCabeza">
@@ -1900,7 +1905,11 @@ var Evolucion = (function () {
     }
     var ent = !!estado.datos && estado.datos.rol === 'entrenador';
     p.hidden = $('pHoy').hidden || $('sesiones').hidden || desc.ref !== estado.ref || !desc.hay || !(desc.fin || desc.seg || ent);
-    p.textContent = mmss(desc.fin ? queda : desc.seg);
+    $('descTxt').textContent = mmss(desc.fin ? queda : desc.seg);
+    // Aro como el de Metric: parte entero en azul y se va poniendo gris a medida que pasa el tiempo.
+    var parte = desc.fin && desc.seg ? Math.max(0, Math.min(1, (desc.fin - Date.now()) / (desc.seg * 1000))) : 0;
+    $('descArco').style.strokeDashoffset = String(100 - parte * 100);
+    $('descArco').style.display = parte ? '' : 'none';
     p.className = 'descPill' + (desc.fin ? (queda ? ' corre' : ' listo') : '');
   }
   /** Rueda de números que se desliza, como la del temporizador del iPhone. */
@@ -1927,6 +1936,7 @@ var Evolucion = (function () {
     }));
     fondo.appendChild(h('div', { clase: 'descCaja' }, [equis, h('strong', { texto: 'Descanso · ' + ej }),
       h('div', { clase: 'ruedas' }, [min.nodo, sg.nodo]), h('div', { clase: 'descBotones' }, botones)]));
+    fondo.addEventListener('click', function (ev) { if (ev.target === fondo) cerrar(); });   // tocar arriba (fuera de la caja) también cierra
     document.body.appendChild(fondo);
     min.poner(); sg.poner();
   }
