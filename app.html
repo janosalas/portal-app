@@ -45,6 +45,14 @@
   .btnSalir svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
   .salirAbajo { display: block; margin: 16px auto; padding: 10px 24px; border: 1px solid var(--borde); border-radius: 999px; background: none; color: var(--texto); font: inherit; cursor: pointer; }
   .btnSalir[hidden], .salirAbajo[hidden] { display: none; }
+  .atras { flex: none; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%; background: rgba(74, 120, 180, .20); color: var(--texto); cursor: pointer; }
+  .atras svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+  .atras[hidden] { display: none; }
+  .menuPanel .chatCabeza { justify-content: space-between; }
+  .menuPanel .cerrarX { width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--texto); font-size: 30px; line-height: 1; cursor: pointer; }
+  .menuCuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
+  body:has(#menuPanel:not([hidden])) { overflow: hidden; }
+  body:has(#menuPanel:not([hidden])) #aviso { position: fixed; top: 70px; left: 24px; right: 24px; z-index: 95; background: var(--tarjeta); }
   .lineaSitio { border-top: 1px solid var(--borde); }   /* separa la barra de Google Sites del portal */
   .marca { font-weight: 700; white-space: nowrap; }
   .contenedor { max-width: 640px; margin: 0 auto; padding: 16px; }
@@ -476,6 +484,7 @@
 
     <!-- Pantalla: crear o cambiar la contraseña (deportista) -->
     <section id="pClave" class="tarjeta" hidden>
+      <button class="atras" id="btnClaveVolver" type="button" hidden aria-label="Volver" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <h1 id="claveTitulo">Crea tu contraseña</h1>
       <p class="suave" id="claveExplica">La próxima vez entras con tu correo y esta contraseña, sin esperar un código.</p>
       <form id="formClaveNueva" autocomplete="on">
@@ -489,13 +498,12 @@
         <label for="claveRepite">Repite la contraseña</label>
         <input id="claveRepite" type="password" autocomplete="new-password" required minlength="8" maxlength="64">
         <button class="primario" type="submit">Guardar</button>
-        <button class="enlace" id="btnClaveVolver" type="button" hidden>Volver</button>
       </form>
     </section>
 
     <!-- Pantalla: elegir deportista o planilla -->
     <section id="pElegir" class="tarjeta" hidden>
-      <button class="enlace" id="btnGrupos" type="button" hidden>&larr; Grupos</button>
+      <button class="atras" id="btnGrupos" type="button" hidden aria-label="Volver a Grupos" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
       <h1 id="elegirTitulo">Deportistas</h1>
       <p id="precargaTxt" class="suave" hidden></p>
       <div id="accResultado" class="solicitud" hidden></div>
@@ -512,7 +520,7 @@
     <section id="pFicha" hidden>
       <div class="tarjeta">
         <div class="fila">
-          <button class="enlace" id="btnFichaVolver" type="button" hidden>&larr; Deportistas</button>
+          <button class="atras" id="btnFichaVolver" type="button" hidden aria-label="Volver a Deportistas" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <strong id="fichaNombre"></strong>
         </div>
         <div id="fichaFecha" class="suave"></div>
@@ -522,9 +530,8 @@
         <div id="fichaSemaforo" class="semaforo"></div>
         <ul class="menu">
           <li><button id="btnIrSesion" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Sesión de entrenamiento</span><span class="chev">&rsaquo;</span></button></li>
-          <li><button id="btnIrEvaluacion" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11h6M9 15h4"/></svg><span>Evaluación</span><span class="chev">&rsaquo;</span></button></li>
-          <li><button id="btnIrProgreso" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M3.5 14.5L8 10l4 4 6-7"/><path class="lleno" d="M20.5 4l-.9 5.2-4-3.4z"/></svg><span>Mi progreso</span><span class="chev">&rsaquo;</span></button></li>
           <li><button id="btnIrUltimas" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Mis últimas sesiones</span><span class="chev">&rsaquo;</span></button></li>
+          <li><button id="btnIrEvaluacion" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h12v17H6zM9 2h6v4H9zM9 11h6M9 15h4"/></svg><span>Evaluación</span><span class="chev">&rsaquo;</span></button></li>
           <li id="filaCambiarClave" hidden><button id="btnCambiarClave" type="button"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 11h12v10H6zM9 11V7a3 3 0 0 1 6 0v4"/></svg><span id="cambiarClaveTxt">Cambiar contraseña</span><span class="chev">&rsaquo;</span></button></li>
         </ul>
       </div>
@@ -533,7 +540,7 @@
     <!-- Pantalla: ficha de ingreso (solo el deportista; PortalIngreso.gs) -->
     <section id="pIngreso" hidden>
       <div class="tarjeta">
-        <button class="enlace" id="btnIngVolver" type="button">&larr; Inicio</button>
+        <button class="atras" id="btnIngVolver" type="button" aria-label="Volver al inicio" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
         <h1>Ficha de ingreso</h1>
         <p class="suave">La respondes una sola vez. Tu entrenador la usa para cuidar tu entrenamiento. No reemplaza al médico.</p>
         <form id="formIngreso"></form>
@@ -557,7 +564,7 @@
     <section id="pEvolucion" hidden>
       <div class="tarjeta">
         <div class="fila">
-          <button class="enlace" id="btnEvoVolver" type="button">&larr; Mi progreso</button>
+          <button class="atras" id="btnEvoVolver" type="button" aria-label="Volver a Mi progreso" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <strong id="evoNombre"></strong>
         </div>
         <div id="evoCaja"></div>
@@ -566,7 +573,7 @@
     <section id="pGrafico" hidden>
       <div class="tarjeta">
         <div class="fila">
-          <button class="enlace" id="btnGrafVolver" type="button">&larr; Mi progreso</button>
+          <button class="atras" id="btnGrafVolver" type="button" aria-label="Volver a Mi progreso" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <strong id="grafTitulo"></strong>
         </div>
         <div id="grafNumero" class="numGrande" hidden></div>
@@ -599,7 +606,7 @@
     <!-- Pantalla: Nutrición del entrenador (adherencia, ajustes y edición del plan en la planilla del deportista) -->
     <section id="pNutEntr" hidden>
       <div class="tarjeta">
-        <div class="fila"><button class="enlace" id="btnNutEntrVolver" type="button">&larr; Nutrición</button><strong id="nutEntrNombre"></strong></div>
+        <div class="fila"><button class="atras" id="btnNutEntrVolver" type="button" aria-label="Volver a Nutrición" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><strong id="nutEntrNombre"></strong></div>
         <div id="nutEntrAviso" class="aviso" hidden></div>
         <h2>Adherencia</h2>
         <div id="nutAdh"></div>
@@ -637,7 +644,7 @@
     <section id="pEval" hidden>
       <div class="tarjeta">
         <div class="fila">
-          <button class="enlace" id="btnEvalVolver" type="button">&larr; Volver</button>
+          <button class="atras" id="btnEvalVolver" type="button" aria-label="Volver" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <strong id="evalTitulo">Evaluación</strong>
         </div>
         <p class="suave" id="evalAviso"></p>
@@ -650,7 +657,7 @@
     <section id="pHoy" hidden>
       <div class="tarjeta">
         <div class="fila">
-          <button class="enlace" id="btnVolver" type="button" hidden>&larr; Deportistas</button>
+          <button class="atras" id="btnVolver" type="button" hidden aria-label="Volver a Deportistas" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
           <strong>Sesiones de Entrenamiento</strong>
           <button class="recargar" id="btnActualizar" type="button" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
         </div>
@@ -707,6 +714,11 @@
   <!-- Chat: botón flotante sobre la barra de abajo y panel a pantalla completa -->
   <button type="button" id="descPill" class="descPill" aria-label="Temporizador de descanso" hidden><svg class="aro" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"></circle><circle id="descArco" class="arco" cx="12" cy="12" r="9.5" pathLength="100" transform="rotate(-90 12 12)"></circle></svg><span id="descTxt"></span></button>
   <button type="button" id="chatBtn" class="chatBtn" aria-label="Abrir el chat" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4.5h16a1.5 1.5 0 0 1 1.5 1.5v9.5A1.5 1.5 0 0 1 20 17h-8l-5 4v-4H4a1.5 1.5 0 0 1-1.5-1.5V6A1.5 1.5 0 0 1 4 4.5zM7.5 9h9M7.5 12.5h6"/></svg><span id="chatNum" class="chatNum" hidden></span></button>
+  <!-- Panel del inicio (2026-12-22): sale desde el botón tocado, como el chat -->
+  <div id="menuPanel" class="chatPanel menuPanel" role="dialog" aria-labelledby="menuTitulo" hidden>
+    <div class="chatCabeza"><strong id="menuTitulo"></strong><button id="menuCerrarBtn" class="cerrarX" type="button" aria-label="Cerrar">&times;</button></div>
+    <div id="menuCuerpo" class="menuCuerpo"></div>
+  </div>
   <div id="chatPanel" class="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden>
     <div class="chatCabeza">
       <button type="button" id="chatAtras" class="enlace" hidden>‹ Chats</button>
@@ -1106,6 +1118,7 @@ var Evolucion = (function () {
     return estado.datos && estado.datos.rol === 'deportista' && p.tipo === 'Individual' ? p.saludo || '' : p.nombre;
   }
   function mostrar(id) {
+    menuCerrar(false);
     ['pLogin', 'pClave', 'pElegir', 'pFicha', 'pIngreso', 'pEval', 'pHoy', 'pProgreso', 'pEvolucion', 'pGrafico', 'pNutricion', 'pNutEntr'].forEach(function (x) { $(x).hidden = (x !== id); });
     if (id !== 'pEvolucion') Evolucion.cerrar();
     if (id !== 'pGrafico') Evolucion.soltar3D();
@@ -1253,7 +1266,8 @@ var Evolucion = (function () {
 
 
   /* ---------- contraseña (crear la primera vez, o cambiarla desde la ficha) ---------- */
-  function abrirClave(obligada) {
+  /** desde: botón del inicio; entonces el formulario sale en el panel y no en su propia pantalla. */
+  function abrirClave(obligada, desde) {
     var cambia = !!(estado.datos && estado.datos.tieneClave);
     estado.claveObligada = obligada;
     $('claveTitulo').textContent = cambia ? 'Cambiar contraseña' : 'Crea tu contraseña';
@@ -1264,8 +1278,9 @@ var Evolucion = (function () {
     $('claveActualCaja').hidden = !cambia; $('claveActual').required = cambia;
     $('claveUsuario').value = estado.datos ? estado.datos.correo : '';
     $('claveActual').value = ''; $('claveNueva').value = ''; $('claveRepite').value = '';
-    $('btnClaveVolver').hidden = !!obligada;
-    mostrar('pClave');
+    $('btnClaveVolver').hidden = !!obligada || !!desde;
+    if (!desde) { mostrar('pClave'); return; }
+    var c = menuAbrir(desde, $('claveTitulo').textContent); c.appendChild($('claveExplica')); c.appendChild($('formClaveNueva'));
   }
   $('formClaveNueva').addEventListener('submit', function (ev) {
     ev.preventDefault();
@@ -1281,7 +1296,6 @@ var Evolucion = (function () {
     }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); });
   });
   $('btnClaveVolver').addEventListener('click', function () { aviso(''); mostrar('pFicha'); });
-  $('btnCambiarClave').addEventListener('click', function () { aviso(''); abrirClave(false); });
 
   /** Fila del menú de Inicio. Al entrenador le dice «mi», porque está viendo la ficha de un deportista. */
   function textoClave() {
@@ -1502,18 +1516,10 @@ var Evolucion = (function () {
   function volverDeSesion() { if (estado.planilla && estado.planilla.tipo === 'Individual') { mostrar('pFicha'); precargarResto(estado.ref); } else pintarLista(); }
   $('btnVolver').addEventListener('click', volverDeSesion);
   $('btnFichaVolver').addEventListener('click', pintarLista);
-  $('btnIrSesion').addEventListener('click', abrirSesion);
   $('navInicio').addEventListener('click', function () { mostrar('pFicha'); precargarResto(estado.ref); });
   $('navSesion').addEventListener('click', abrirSesion);
   $('navDep').addEventListener('click', function () { verGrupo(null); });
-  $('navProg').addEventListener('click', function () { $('btnIrProgreso').click(); });
-  // «Mis últimas sesiones»: abre el día de hoy con esa tarjeta desplegada.
-  $('btnIrUltimas').addEventListener('click', function () {
-    abrirSesion();
-    vaciar($('progresoDatos')); $('btnProgreso').click();   // se pinta de nuevo: pudo cambiar al guardar
-    setTimeout(function () { $('progresoDatos').parentNode.scrollIntoView({ behavior: 'smooth' }); }, 50);
-  });
-  $('btnIrEvaluacion').addEventListener('click', function () { cargarEvaluacion(false); });
+  $('navProg').addEventListener('click', abrirProgreso);
   $('btnEvalVolver').addEventListener('click', function () { if (estado.evalMas) cargarEvaluacion(false); else { mostrar('pFicha'); precargarResto(estado.ref); } });
   $('btnMasEval').addEventListener('click', function () { cargarEvaluacion(true); });
 
@@ -1836,7 +1842,7 @@ var Evolucion = (function () {
     }, function () { if (nv === navN) aviso('Sin conexión. Intenta de nuevo.', 'error'); });
   }
 
-  function pintarTest(t) {
+  function pintarTest(t, soloVer) {
     var caja = h('div', { clase: 'testCaja' }, [
       h('div', { clase: 'nombre', texto: dato(t.nombre) }),
       h('div', { clase: 'detalle', texto: dato(t.capacidad) + (t.unidad ? ' · unidad: ' + t.unidad : '') + (t.mejora ? ' · mejora si ' + t.mejora : '') }),
@@ -1847,6 +1853,7 @@ var Evolucion = (function () {
       caja.appendChild(h('div', { clase: 'detalle', texto: 'Último: ' + dato(t.ultimo.resultado) + ' el ' + dato(t.ultimo.fecha) +
         (t.ultimo.clasificacion ? ' · ' + t.ultimo.clasificacion : '') + (t.ultimo.mejora ? ' · ' + t.ultimo.mejora : '') }));
     }
+    if (soloVer) { if (!t.ultimo) caja.appendChild(h('div', { clase: 'detalle', texto: 'Sin resultados.' })); return caja; }
     if (!t.anotable) { caja.appendChild(h('div', { clase: 'detalle', texto: 'Este test se anota en la hoja Evaluaciones de la planilla.' })); return caja; }
     var fecha = h('input', { type: 'date', 'aria-label': 'Fecha' }); fecha.value = estado.datos.hoy; fecha.max = estado.datos.hoy;
     var lado = h('select', { 'aria-label': 'Lado' }, [h('option', { value: '', texto: 'Lado (si corresponde)' }), h('option', { value: 'Derecho', texto: 'Derecho' }),
@@ -1932,7 +1939,7 @@ var Evolucion = (function () {
   function olvidarDia() { delete cacheDia[estado.ref + '|' + estado.fecha]; }
   /** Deportista en un dia que no es hoy: ve lo planificado y lo anotado, sin poder editar. */
   /** Dia futuro (cualquier rol): solo los ejercicios, sin casillas para anotar. */
-  function futuro() { return !!estado.datos && estado.fecha > estado.datos.hoy; }
+  function futuro() { return soloResumen || !!estado.datos && estado.fecha > estado.datos.hoy; }
   function soloMirar() { return !!estado.datos && estado.datos.rol !== 'entrenador' && estado.fecha !== estado.datos.hoy; }
   /** Despues de cargar el dia que se ve: el anterior y el siguiente, en segundo plano. */
   function cargarVecinos(ref, fecha) {
@@ -2145,7 +2152,7 @@ var Evolucion = (function () {
     ]);
     fila.circulo = circulo;
     if (e.cambio) fila.appendChild(h('div', { clase: 'detalle', texto: 'Plan: ' + dato(e.ejercicio) }));
-    if (!amrapDe(e) && estado.datos && (estado.fecha >= estado.datos.hoy || estado.datos.rol === 'entrenador')) fila.firstChild.appendChild(botonCambio(e, fila));
+    if (!soloResumen && !amrapDe(e) && estado.datos && (estado.fecha >= estado.datos.hoy || estado.datos.rol === 'entrenador')) fila.firstChild.appendChild(botonCambio(e, fila));
     // Ejercicio sin carga en el plan: ultima vez y carga sugerida para hoy (descarga: -10 %).
     if (e.ultima && e.sugerida !== undefined && e.sugerida !== null) {
       var kgTxt = function (n) { return String(n).replace('.', ','); };
@@ -2628,6 +2635,9 @@ var Evolucion = (function () {
   $('btnProgreso').addEventListener('click', function () {
     var cont = $('progresoDatos');
     if (cont.firstChild) { vaciar(cont); return; }
+    pintarUltimas(cont);
+  });
+  function pintarUltimas(cont) {
     cont.textContent = 'Cargando...';
     var ref = estado.ref;
     pedirSeccion('portalProgreso', ref).then(function (r) {
@@ -2645,6 +2655,82 @@ var Evolucion = (function () {
       if (!d.wellness.length) cont.appendChild(h('div', { clase: 'suave', texto: 'Aún no hay respuestas.' }));
       d.wellness.forEach(function (w) { cont.appendChild(barra(w.fecha + (w.estado ? ' · ' + w.estado : ''), w.pct)); });
     }, function () { vaciar(cont); aviso('Sin conexión. Intenta de nuevo.', 'error'); });
+  }
+
+  /* ---------- paneles del inicio (2026-12-22): resumen para mirar, sin anotar ---------- */
+  var menuPide = 0, menuReloj = null, soloResumen = false;
+  function claveEnSuSitio() { if ($('formClaveNueva').parentNode === $('menuCuerpo')) { $('pClave').appendChild($('claveExplica')); $('pClave').appendChild($('formClaveNueva')); } }
+  function menuCerrar(animado) {
+    var p = $('menuPanel'); menuPide++; clearTimeout(menuReloj);
+    if (p.hidden) return;
+    function fin() { p.classList.remove('cerrando'); p.hidden = true; claveEnSuSitio(); vaciar($('menuCuerpo')); }
+    if (!animado) { fin(); return; }
+    p.classList.add('cerrando'); menuReloj = setTimeout(fin, 240);
+  }
+  function menuAbrir(boton, titulo) {
+    menuCerrar(false);
+    var p = $('menuPanel'), b = boton.getBoundingClientRect();
+    $('menuTitulo').textContent = titulo; p.hidden = false;
+    p.style.transformOrigin = (b.left + b.width / 2 - p.offsetLeft) + 'px ' + (b.top + b.height / 2 - p.offsetTop) + 'px';
+    var c = $('menuCuerpo'); c.scrollTop = 0; return c;
+  }
+  $('menuCerrarBtn').addEventListener('click', function () { aviso(''); menuCerrar(true); });
+  /** Pide algo y lo pinta en el panel, salvo que ya se haya cerrado. */
+  function menuPedir(c, pedido, pintar) {
+    var mio = ++menuPide, espera = h('div', { clase: 'suave', texto: 'Cargando…' }); c.appendChild(espera);
+    pedido.then(function (r) {
+      if (mio !== menuPide) return;
+      if (!revisar(r)) return;
+      vaciar(c); pintar(r.datos);
+    }, function () { if (mio === menuPide) espera.textContent = 'Sin conexión. Cierra e intenta de nuevo.'; });
+  }
+  function resumenDia(c, d) {
+    var descanso = esDescanso(d);
+    c.appendChild(h('div', { clase: 'suave', texto: fechaLarga(d.fecha).replace(/^./, function (x) { return x.toUpperCase(); }) }));
+    if (!descanso && estado.datos.rol !== 'entrenador' && !(d.wellness && d.wellness.existe)) {
+      c.appendChild(h('p', { texto: 'Responde «Recuperación y estrés» para ver tu sesión de hoy.' }));
+      var ir = h('button', { clase: 'primario', type: 'button', texto: 'Responder' }); ir.addEventListener('click', abrirSesion); c.appendChild(ir);
+      return;
+    }
+    var sesiones = descanso ? [] : d.sesiones;
+    var nombre = descanso ? 'Descansar' : sesiones.map(nombreSesion).filter(String).join(' + ');
+    var nEj = 0; sesiones.forEach(function (s) { nEj += s.ejercicios.length; });
+    if (!descanso && !sesiones.length) { c.appendChild(h('p', { clase: 'suave', texto: 'No hay sesión planificada este día.' })); return; }
+    var res = h('div', { clase: 'resumenHoy' }, [h('div', { clase: 'rotulo', texto: 'Te toca hoy' }), h('div', { clase: 'titulo', texto: nombre || 'Sesión' })]);
+    if (nEj) res.appendChild(h('div', { clase: 'detalle', texto: nEj + (nEj === 1 ? ' ejercicio' : ' ejercicios') }));
+    c.appendChild(res);
+    soloResumen = true;   // como un día que viene: sin casillas, cámara ni cambios
+    try {
+      var n = 0;
+      sesiones.forEach(function (s) {
+        var caja = h('div', { clase: 'sesion' });
+        if (sesiones.length > 1) caja.appendChild(h('div', { texto: nombreSesion(s) }));
+        s.ejercicios.forEach(function (e) {
+          var fila = pintarEjercicio(e, [], ++n);
+          if (amrapDe(e) && e.notas) fila.appendChild(h('div', { clase: 'detalle', texto: dato(e.notas) }));
+          caja.appendChild(fila);
+        });
+        c.appendChild(caja);
+      });
+    } finally { soloResumen = false; }
+  }
+  $('btnIrSesion').addEventListener('click', function () {
+    var c = menuAbrir(this, 'Sesión de entrenamiento'), ref = estado.ref, hoy = estado.datos.hoy, ya = cacheDia[ref + '|' + hoy];
+    menuPedir(c, ya ? Promise.resolve({ ok: true, datos: ya }) : pedirDia(ref, hoy), function (d) { resumenDia(c, d); });
+  });
+  $('btnIrUltimas').addEventListener('click', function () { pintarUltimas(menuAbrir(this, 'Mis últimas sesiones').appendChild(h('div'))); });   // caja propia: si llega tarde, no pisa otro panel
+  $('btnIrEvaluacion').addEventListener('click', function () {
+    var c = menuAbrir(this, 'Evaluación');
+    menuPedir(c, pedirSeccion('portalTestsLista', estado.ref), function (d) {
+      if (d.aviso || d.poblacion) c.appendChild(h('p', { clase: 'suave', texto: (d.poblacion ? 'Población: ' + d.poblacion + '. ' : '') + (d.aviso || '') }));
+      if (!d.tests.length) c.appendChild(h('p', { clase: 'suave', texto: 'No hay tests para mostrar.' }));
+      d.tests.forEach(function (t) { c.appendChild(pintarTest(t, true)); });
+      var b = h('button', { clase: 'primario', type: 'button', texto: estado.datos.rol === 'entrenador' ? 'Anotar resultados' : 'Ver más evaluaciones' });
+      b.addEventListener('click', function () { cargarEvaluacion(false); }); c.appendChild(b);
+    });
+  });
+  $('btnCambiarClave').addEventListener('click', function () {
+    aviso(''); abrirClave(false, this);
   });
 
   /* ---------- Mi progreso (tarjetas + grafico grande, SVG propio: sin librerias externas) ---------- */
@@ -2655,7 +2741,7 @@ var Evolucion = (function () {
     return e;
   }
   var progTodas = [], progMostrarTodas = false;
-  $('btnIrProgreso').addEventListener('click', function () {
+  function abrirProgreso() {
     mostrar('pProgreso'); progMostrarTodas = false; $('btnEvolucion').hidden = estado.datos.rol !== 'entrenador';
     var cont = $('progTarjetas'); vaciar(cont); $('progNota').textContent = 'Cargando...'; $('btnVerTodos').hidden = true;
     var ref = estado.ref, nv = navN, lista = seccionLista('portalMiProgreso', ref), pedido = pedirSeccion('portalMiProgreso', ref);
@@ -2666,7 +2752,7 @@ var Evolucion = (function () {
       $('progNota').textContent = progTodas.length ? '' : (r.datos.nota || 'Aún no hay datos para mostrar. Cuando anotes sesiones, series o evaluaciones aparecerán aquí.');
       pintarTarjetas();
     }, function () { $('progNota').textContent = ''; aviso('Sin conexión. Intenta de nuevo.', 'error'); });
-  });
+  }
   $('btnEvoVolver').addEventListener('click', function () { mostrar('pProgreso'); });
   $('btnEvolucion').addEventListener('click', function () {
     var ref = estado.ref, nv = navN;
@@ -2716,7 +2802,6 @@ var Evolucion = (function () {
       var det = h('details', { clase: 'grupo' }, [
         h('summary', {}, [h('div', {}, [document.createTextNode(k + ' (' + ts.length + ')'), h('span', { clase: 'sub', texto: resumen })])]), rej
       ]);
-      if (gi === 0) det.open = true;
       cont.appendChild(det);
     });
     $('btnVerTodos').hidden = true;
