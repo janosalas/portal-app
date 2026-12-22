@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-title" content="Strong &amp; Fit">
@@ -15,6 +15,11 @@
   :root {
     --fondo: #0c1a2b; --tarjeta: #13243a; --borde: #23405f; --texto: #e8ecf1; --suave: #9aa6b5;
     --acento: #4aa3ff; --acento-texto: #06121f; --ok: #3fb97a; --alerta: #e0a93b; --error: #e5564f;
+    /* Vidrio (diseño 2026-12-22): filo de luz arriba y sombra corta; «cristal» = fondo translúcido de los botones. */
+    --filo: rgba(255, 255, 255, .12);
+    --luz: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03));
+    --cristal: var(--luz), rgba(74, 120, 180, .20);
+    --canto: inset 0 1px 0 rgba(255, 255, 255, .20), inset 0 -1px 0 rgba(255, 255, 255, .08), 0 3px 10px rgba(0, 0, 0, .30);
   }
   /* Todas las barras de desplazamiento: solo la barra que se mueve, sin flechas arriba y abajo (2026-12-21). */
   @supports not selector(::-webkit-scrollbar) { * { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .30) transparent; } }
@@ -26,7 +31,7 @@
   :root { --degradado: linear-gradient(180deg, #1a3959 0%, #000 45%); color-scheme: dark;
     --relieve: linear-gradient(160deg, rgba(36, 66, 102, .92) 0%, rgba(14, 27, 44, .92) 100%);
     --sombra: 0 8px 24px rgba(0, 0, 0, .45), inset 0 1px 0 rgba(255, 255, 255, .08); }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; touch-action: pan-x pan-y; }   /* sin zoom por doble toque ni con dos dedos */
   html, body { margin: 0; }
   /* Que el dedo no arrastre la página más allá del borde (se veía el fondo de Google Sites). El píxel de más es para que el
      teléfono trate la página como desplazable: si no lo es, el arrastre pasa a la página de afuera. */
@@ -48,14 +53,14 @@
     border: 1px solid var(--borde); border-radius: 8px;
   }
   button { font: inherit; cursor: pointer; }
-  button.primario { width: 100%; margin-top: 16px; padding: 12px; border: 0; border-radius: 8px; background: var(--acento); color: var(--acento-texto); font-weight: 700; }
+  button.primario { width: 100%; margin-top: 16px; padding: 12px; font-weight: 700; }
   button.primario:disabled { opacity: .5; cursor: default; }
   button.enlace { background: none; border: 0; color: var(--acento); padding: 8px 0; }
   .fila { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
   .fecha { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0 16px; text-align: center; }
-  .fecha button { width: 44px; height: 44px; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font-size: 22px; }
+  .fecha button { width: 46px; height: 46px; flex: none; padding: 0; border-radius: 50%; color: var(--texto); font-size: 22px; }
   .lista { list-style: none; margin: 12px 0 0; padding: 0; }
-  .lista li button { width: 100%; text-align: left; padding: 14px; margin-bottom: 8px; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); }
+  .lista li button { width: 100%; text-align: left; padding: 14px; margin-bottom: 8px; color: var(--texto); }
   .lista small { color: var(--suave); display: block; }
   /* Grupos de «Deportistas»: círculo con ícono, nombre y cantidad */
   .lista li button.grupoBtn { display: flex; align-items: center; gap: 14px; }
@@ -79,8 +84,7 @@
   .ejercicio .detalle { color: var(--suave); font-size: 14px; }
   .pregunta { margin: 14px 0; }
   .escala { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
-  .escala button { padding: 12px 0; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font-weight: 700; }
-  .escala button[aria-pressed=true] { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+  .escala button { padding: 12px 0; color: var(--texto); font-weight: 700; }
   .semana { background: var(--fondo); border: 1px solid var(--borde); border-left: 4px solid var(--acento); border-radius: 12px; padding: 10px 12px; margin: 10px 0 4px; }
   .semana strong { display: block; margin-bottom: 4px; }
   .semana p { margin: 4px 0; overflow-wrap: anywhere; }
@@ -95,13 +99,14 @@
   .serie .tiempo input { flex: 1 1 0; min-width: 0; }
   .serie .dosp { font-weight: 700; }
   .serie .detalle { flex: 0 0 auto; }
-  .serie input { width: 100%; padding: 8px 4px; font: inherit; text-align: center; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 6px; }
+  .serie input { width: 100%; padding: 8px 4px; font: inherit; text-align: center; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); }
+  .serie input.falta { border-color: #e74c3c; outline: 2px solid #e74c3c; }   /* falta el kg */
   .serie input:disabled { opacity: .5; }
   .comentario { margin-top: 6px; }
   .masSerie { display: block; width: calc(100% - 45px); margin: 4px 0 6px 45px; padding: 10px 0; font: inherit; font-size: 17px; font-weight: 600; line-height: 1.2; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; cursor: pointer; }   /* mismo ancho que las casillas: sin la columna del numero (38 + 3 + 4 px) */
   .serie .camSerie { display: flex; align-items: center; justify-content: center; width: 100%; height: 38px; padding: 0; color: var(--suave); background: none; border: 0; cursor: pointer; }
   .serie .camSerie svg { width: 28px; height: 28px; }
-  .serie .camSerie.ok { color: #6fd08c; }
+  .serie .camSerie.ok { color: var(--acento); }
   .serie .camSerie:disabled { opacity: .5; }
   .serie .casilla.cam { flex: 0 0 40px; }
   .masSerie[hidden] { display: none; }
@@ -120,32 +125,45 @@
   .gifGrande .caja { width: 100%; max-width: 440px; max-height: 100%; overflow: auto; padding: 14px; border-radius: 12px; background: var(--tarjeta); border: 1px solid var(--borde); }
   .gifGrande button.enlace { display: block; width: 100%; padding: 12px 0 2px; }
   /* Chat */
-  .chatBtn { position: fixed; right: max(16px, calc(50vw - 200px)); bottom: 94px; z-index: 11; width: 54px; height: 54px; padding: 0; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 50%; background: var(--acento); color: var(--acento-texto); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); cursor: pointer; }
+  .chatBtn { position: fixed; right: max(16px, calc(50vw - 200px)); bottom: 94px; z-index: 11; width: 54px; height: 54px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%; background: var(--luz), rgba(74, 163, 255, .55); color: var(--acento-texto); box-shadow: var(--canto); -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%); cursor: pointer; }
   .chatBtn .ico { width: 28px; height: 28px; stroke: currentColor; }
   .chatBtn[hidden], .chatPanel[hidden], .chatNum[hidden], .chatEtq[hidden], .chatForm[hidden] { display: none; }
   .chatNum { min-width: 22px; height: 22px; padding: 0 6px; border-radius: 999px; background: #d93a34; color: #fff; font-size: 13px; font-weight: 700; line-height: 22px; text-align: center; }
   .chatBtn .chatNum { position: absolute; top: -4px; right: -4px; }
-  .descPill { position: fixed; left: max(16px, calc(50vw - 200px)); bottom: 94px; z-index: 11; min-width: 96px; height: 54px; padding: 0 18px; font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid var(--borde); border-radius: 999px; background: var(--tarjeta); color: var(--texto); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); cursor: pointer; }
+  .descPill { position: fixed; left: max(16px, calc(50vw - 200px)); bottom: 94px; z-index: 11; min-width: 96px; height: 54px; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px 0 14px; font: inherit; font-size: 22px; font-weight: 700; font-variant-numeric: tabular-nums; border: 1px solid var(--filo); border-radius: 999px; color: var(--texto); cursor: pointer;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .26) 0%, rgba(255, 255, 255, .07) 48%, rgba(255, 255, 255, .02) 52%, rgba(255, 255, 255, .10) 100%), rgba(74, 120, 180, .20);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), inset 0 -1px 0 rgba(255, 255, 255, .14), 0 4px 12px rgba(0, 0, 0, .40); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); }
   .descPill.corre { border-color: var(--acento); color: var(--acento); } .descPill.listo { background: var(--ok); color: var(--acento-texto); }
   .descPill[hidden] { display: none; }
-  .descPill { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 16px 0 14px; }
   .descPill .aro { width: 30px; height: 30px; flex: none; fill: none; stroke-width: 3.5; }
   .descPill .aro circle { stroke: #5b6b80; }
   .descPill .aro .arco { stroke: var(--acento); stroke-dasharray: 100; transition: stroke-dashoffset .25s linear; }
   .descPill.listo .aro circle { stroke: currentColor; }
-  .descPanel { position: fixed; inset: 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; background: rgba(0, 0, 0, .7); }
+  /* Temporizador y chat: sobre la barra de abajo, nacen en diagonal desde su botón (que desaparece) y vuelven a él al cerrar. */
+  .descPanel { position: fixed; inset: 0 0 92px 0; z-index: 90; display: flex; align-items: flex-end; justify-content: center; }
   .descCerrar { position: absolute; top: 6px; right: 6px; width: 44px; height: 44px; padding: 0; font-size: 22px; background: none; border: 0; color: var(--suave); }
   .descCaja strong { display: block; padding: 0 36px; }
-  .descCaja { position: relative; box-sizing: border-box; width: 100%; max-width: 640px; padding: 16px 16px 28px; text-align: center; background: var(--tarjeta); border-radius: 18px 18px 0 0; }
+  .descCaja button.primario:not(.segundo) { opacity: .72; }   /* deja ver el botón del chat que queda debajo */
+  .descCaja { position: relative; box-sizing: border-box; width: calc(100% - 32px); max-width: 608px; max-height: 100%; overflow-y: auto; padding: 16px 16px 28px; text-align: center; border-radius: 22px; background: rgba(30, 55, 90, .36); border: 1px solid rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20); -webkit-backdrop-filter: blur(6px) saturate(170%); backdrop-filter: blur(6px) saturate(170%);
+    transform-origin: 48px calc(100% - 29px); animation: nacer .32s cubic-bezier(.2, .8, .2, 1) both; }
   .ruedas { display: flex; justify-content: center; gap: 24px; margin: 12px 0; }
   .ruedaCaja { display: flex; align-items: center; gap: 8px; color: var(--suave); }
-  .rueda { width: 76px; height: 200px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--texto); background: linear-gradient(transparent 80px, var(--fondo) 80px, var(--fondo) 120px, transparent 120px); }
+  .rueda { width: 76px; height: 200px; overflow-y: auto; overscroll-behavior: contain; scroll-snap-type: y mandatory; scrollbar-width: none; padding: 80px 0; box-sizing: border-box; font-size: 26px; font-variant-numeric: tabular-nums; color: var(--texto); background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='76' height='40'%3E%3Crect x='.5' y='.5' width='75' height='39' rx='18' fill='white' fill-opacity='.10' stroke='white' stroke-opacity='.22'/%3E%3C/svg%3E") no-repeat 0 80px; }
   .rueda::-webkit-scrollbar { display: none; }
   .rueda div { height: 40px; line-height: 40px; scroll-snap-align: center; }
   .descBotones { display: flex; align-items: stretch; gap: 12px; }
   .descBotones button.primario { flex: 1 1 0; width: auto; margin: 0; min-height: 52px; }
-  .chatPanel { position: fixed; inset: 0; z-index: 80; display: flex; flex-direction: column; max-width: 640px; margin: 0 auto; background: var(--fondo); }
-  .chatCabeza { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; background: var(--tarjeta); border-bottom: 1px solid var(--borde); }
+  .chatPanel { position: fixed; top: 64px; bottom: 92px; left: 16px; right: 16px; z-index: 80; display: flex; flex-direction: column; max-width: 608px; margin: 0 auto; overflow: hidden; border-radius: 22px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(10, 20, 36, .42); -webkit-backdrop-filter: blur(6px) saturate(160%); backdrop-filter: blur(6px) saturate(160%);
+    transform-origin: calc(100% - 27px) calc(100% - 29px); animation: nacer .32s cubic-bezier(.2, .8, .2, 1) both; }
+  .descPanel.cerrando .descCaja, .chatPanel.cerrando { animation: volver .24s ease-in both; pointer-events: none; }
+  @keyframes nacer { from { transform: scale(.06); opacity: 0; } 45% { opacity: 1; } to { transform: scale(1); opacity: 1; } }
+  @keyframes volver { from { transform: scale(1); opacity: 1; } 55% { opacity: 1; } to { transform: scale(.06); opacity: 0; } }
+  body:has(.lineaSitio) .chatPanel { top: 12px; }   /* dentro de Sites no hay barra de arriba propia */
+  body:not(.conBarra) .chatPanel, body.escribiendo .chatPanel { bottom: 12px; }
+  body:not(.conBarra) .descPanel, body.escribiendo .descPanel { bottom: 12px; }
+  body:has(#chatPanel:not([hidden])) .chatBtn, body:has(.descPanel) .descPill { visibility: hidden; }   /* solo el botón que abrió; el otro se ve a través */
+  body:has(#chatPanel:not([hidden])), body:has(.descPanel) { overflow: hidden; }   /* el fondo no se mueve */
+  .chatCabeza { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; background: rgba(31, 58, 90, .35); border-bottom: 1px solid rgba(255, 255, 255, .12); }
   .chatCabeza strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
   .chatX { width: 44px; height: 44px; border: 0; background: none; color: var(--texto); font-size: 20px; cursor: pointer; }
   .chatLista { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 14px 14px 6px; }
@@ -158,25 +176,36 @@
   .chatFila .quien { flex: 1; min-width: 0; }
   .chatFila .quien div { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chatFila .quien .detalle { color: var(--suave); font-size: 14px; }
-  .chatForm { flex: none; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--tarjeta); border-top: 1px solid var(--borde); }
+  .chatForm { flex: none; padding: 8px 12px calc(10px + env(safe-area-inset-bottom)); }
   .chatAviso { margin-bottom: 6px; color: #ff8d86; font-size: 14px; }
   .chatEtq { display: flex; align-items: center; gap: 4px; width: fit-content; max-width: 100%; margin-bottom: 6px; padding-left: 12px; border: 1px solid var(--borde); border-radius: 999px; background: var(--fondo); color: #a9d2ff; font-size: 14px; }
   .chatEtq span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chatEtq button { flex: none; width: 36px; height: 32px; border: 0; background: none; color: var(--texto); cursor: pointer; }
-  .chatEscribir { display: flex; align-items: flex-end; gap: 8px; }
-  .chatEscribir textarea { flex: 1; min-width: 0; max-height: 132px; resize: none; }
-  .chatFoto { flex: none; width: 44px; height: 48px; padding: 0; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); color: var(--texto); cursor: pointer; }
-  .chatFoto svg { width: 24px; height: 24px; }
-  .chatFoto:disabled { opacity: .5; }
+  .chatEscribir { display: flex; align-items: center; gap: 8px; }
+  .chatEscribir textarea { flex: 1; min-width: 0; min-height: 48px; max-height: 132px; resize: none; padding: 11px 18px; border-radius: 24px; background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .18); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
+  /* Botones redondos del chat: cámara (cristal) y micrófono, que pasa a «Enviar» al escribir (azul). */
+  .rBtn { flex: none; width: 48px; height: 48px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid var(--filo); border-radius: 50%; background: var(--cristal); color: var(--texto); box-shadow: var(--canto); cursor: pointer; }
+  .rBtn svg { width: 25px; height: 25px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .rBtn .lleno { fill: currentColor; }
+  .rBtn.azul { border: 0; background: var(--luz), var(--acento); color: var(--acento-texto); }
+  .rBtn:disabled { opacity: .5; }
+  .chatGrabando { flex: 1; min-width: 0; min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 0 18px; border-radius: 24px; border: 1px solid rgba(255, 255, 255, .18); background: rgba(255, 255, 255, .08); font-variant-numeric: tabular-nums; }
+  .chatGrabando::before { content: ''; width: 10px; height: 10px; border-radius: 50%; background: var(--error); }
+  .audioMsg { display: flex; align-items: center; gap: 10px; }
+  .audioMsg button { flex: none; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%; background: var(--acento); color: var(--acento-texto); font-size: 13px; cursor: pointer; }
+  .audioMsg button:disabled { opacity: .5; }
+  .audioMsg i { display: inline-block; width: 3px; margin-right: 2px; border-radius: 2px; background: #a9d2ff; vertical-align: middle; }
+  .subiendo { position: fixed; top: max(12px, env(safe-area-inset-top)); left: 16px; right: 16px; z-index: 95; max-width: 400px; margin: 0 auto; padding: 12px; text-align: center; font-weight: 600; border: 1px solid var(--acento); border-radius: 12px; background: var(--tarjeta); color: var(--texto); box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+  .subiendo[hidden] { display: none; }
+  .chatGlobo video { display: block; max-width: 100%; max-height: 320px; border-radius: 8px; }
+  .chatGlobo .verVideo { padding: 10px 14px; font: inherit; color: inherit; background: rgba(0, 0, 0, .25); border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
   .chatGlobo img { display: block; max-width: 100%; max-height: 220px; margin: 4px 0; border-radius: 8px; }
   .chatGlobo img.grande { max-height: none; }
   .chatGlobo .guardarFoto { font-size: 13px; color: #a9d2ff; }
-  .chatEnviar { flex: none; height: 48px; padding: 0 16px; border: 0; border-radius: 8px; background: var(--acento); color: var(--acento-texto); font-weight: 700; cursor: pointer; }
-  .chatEnviar:disabled { opacity: .5; }
   .comentario textarea.falta { border-color: #e74c3c; outline: 2px solid #e74c3c; }
   .comentario textarea { width: 100%; box-sizing: border-box; }
-  .serie .nserie { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-height: 38px; margin-bottom: 3px; padding: 0; font: inherit; font-size: 14px; font-weight: 700; line-height: 1; color: var(--texto); background: #23405f; border: 0; border-radius: 50%; outline: 2px solid #6b7686; outline-offset: 2px; cursor: pointer; }
-  .serie .nserie.hecha { outline-color: #2ecc71; }
+  .serie .nserie { display: flex; align-items: center; justify-content: center; width: 38px; height: 38px; min-height: 38px; margin-bottom: 3px; padding: 0; font: inherit; font-size: 14px; font-weight: 700; line-height: 1; color: var(--texto); background: var(--cristal); border: 1px solid rgba(255, 255, 255, .22); box-shadow: var(--canto); border-radius: 50%; outline: 0; cursor: pointer; }
+  .serie .nserie.hecha { background: var(--luz), var(--acento); color: var(--acento-texto); }
   .serie .nserie:disabled { cursor: default; opacity: .6; }
   .ocultoExtra .serie .extra { display: none; }
   .serie .casilla { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
@@ -187,21 +216,22 @@
   .video { width: 100%; aspect-ratio: 16 / 9; border: 0; border-radius: 8px; margin-top: 8px; }
   .gif { display: block; width: 100%; max-width: 440px; height: auto; border-radius: 8px; margin-top: 8px; background: #fff; }
   .gif[hidden] { display: none; }
-  .fechaSel { position: relative; cursor: pointer; flex: 1; height: 44px; display: flex; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--borde); color: var(--texto); font-size: 18px; font-weight: 700; }
+  .fechaSel { position: relative; cursor: pointer; flex: 1; height: 46px; display: flex; align-items: center; justify-content: center; border-radius: 999px; color: var(--texto); font-size: 16px; font-weight: 600; }
   .semDias { margin: -6px 0 12px; }
   .semDias .titulo { display: flex; justify-content: space-between; font-size: 14px; color: var(--suave); margin-bottom: 6px; }
   .semDias .titulo b { color: var(--texto); }
   .semDias .fila7 { display: flex; justify-content: space-between; gap: 4px; }
   .semDias button.dia { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-    font-size: 14px; font-weight: 700; flex: 0 0 auto; border: 0; padding: 0; }
-  .semDias .dia.d { background: #3a4452; color: var(--suave); }
-  .semDias .dia.p { background: #23405f; color: var(--texto); }
-  .semDias .dia.h { background: var(--acento); color: var(--acento-texto); }
+    font-size: 14px; font-weight: 700; flex: 0 0 auto; border: 1px solid rgba(255, 255, 255, .22); box-shadow: var(--canto); padding: 0; cursor: pointer; }
+  .semDias button.dia:disabled { cursor: default; }
+  .semDias .dia.d { background: var(--luz), rgba(140, 150, 170, .14); color: #6f7b8b; }
+  .semDias .dia.p { background: var(--cristal); color: var(--texto); }
+  .semDias .dia.h { background: var(--luz), var(--acento); color: var(--acento-texto); }
   .semDias .dia.sel { outline: 2px solid #fff; outline-offset: 2px; }
   #fechaElegir { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; border: 0; padding: 0; }
   .vistas { display: flex; gap: 6px; margin-top: 8px; }
-  .vista { flex: 1; padding: 6px; border-radius: 8px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); }
-  .vista.activa { border-color: var(--texto); font-weight: 600; }
+  .vista { flex: 1; padding: 6px; color: var(--texto); }
+  .vista.activa { font-weight: 600; }
   .credito { font-size: 11px; opacity: .7; margin-top: 4px; }
   .ingAutoriza { display: flex; align-items: center; gap: 12px; color: var(--texto); font-size: 16px; padding: 8px 0; } .ingAutoriza input { width: 26px; height: 26px; flex: none; }
   h3 { font-size: 15px; margin: 14px 0 6px; }
@@ -229,8 +259,7 @@
   .flecha.bueno { color: var(--ok); } .flecha.malo { color: var(--error); } .flecha.neutro { color: var(--suave); }
   .estrella { color: var(--alerta); margin-left: 4px; }
   .botonesFila { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
-  .botonesFila button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--borde); background: var(--fondo); color: var(--texto); font: inherit; }
-  .botonesFila button[aria-pressed=true] { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
+  .botonesFila button { padding: 8px 12px; color: var(--texto); font: inherit; }
   .lienzo svg { width: 100%; height: auto; display: block; }
   .lienzo .eje { stroke: var(--borde); } .lienzo .txt { fill: var(--suave); font-size: 11px; }
   .lienzo .linea { stroke: var(--acento); fill: none; stroke-width: 2; } .lienzo .linea2 { stroke: var(--alerta); fill: none; stroke-width: 2; }
@@ -246,7 +275,7 @@
   .resumenHoy .relleno { background: var(--ok); transition: width .3s; }
   .ejercicio .cabeza { display: flex; gap: 10px; align-items: flex-start; }
   .circulo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--suave); }
-  .circulo.listo { background: var(--ok); border-color: var(--ok); color: #fff; }
+  .circulo.listo { background: var(--luz), var(--acento); border: 1px solid rgba(255, 255, 255, .22); box-shadow: var(--canto); color: var(--acento-texto); }
   .serie input { min-height: 44px; font-size: 18px; padding: 8px 2px; }
   button.verde { color: #fff; padding: 16px; min-height: 56px; font-size: 18px; }
   .listo { text-align: center; font-size: 20px; font-weight: 700; color: var(--ok); border-color: var(--ok); }
@@ -287,21 +316,25 @@
   .nutAdhFila:first-child { border-top: 0; }
   .nutParam { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 6px 0; }
   .nutParam input, .nutParam select { width: 120px; margin: 0; padding: 8px; font: inherit; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 8px; text-align: center; }
-  .barraAbajo { position: fixed; left: 50vw; bottom: 14px; transform: translateX(-50%); box-sizing: border-box; width: min(calc(100vw - 36px), 400px); display: flex; gap: 2px; padding: 5px; border-radius: 999px; background: var(--tarjeta); border: 1px solid var(--borde); box-shadow: 0 6px 20px rgba(0,0,0,.35); z-index: 10; }
-  .barraAbajo[hidden] { display: none; }
-  .actualizar { text-align: right; margin: -8px 0 8px; font-size: 13px; }
+  .barraAbajo { position: fixed; left: 50vw; bottom: 14px; transform: translateX(-50%); box-sizing: border-box; width: min(calc(100vw - 20px), 420px); display: flex; padding: 6px 12px; border-radius: 999px; background: rgba(40, 70, 110, .28); border: 1px solid var(--filo); box-shadow: var(--canto); -webkit-backdrop-filter: blur(10px) saturate(170%); backdrop-filter: blur(10px) saturate(170%); z-index: 10; }
+  .barraAbajo[hidden], body.escribiendo .barraAbajo { display: none; }   /* escribiendo: el teclado ya ocupa la parte de abajo */
+  /* Recargar: redondo como en los navegadores, en la fila del título */
+  .recargar { flex: none; width: 36px; height: 36px; margin-left: auto; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: 50%; border: 1px solid var(--filo); background: var(--cristal); box-shadow: var(--canto); color: var(--texto); cursor: pointer; }
+  .recargar svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  #pHoy > .tarjeta:first-child { padding-bottom: 14px; }
+  #pHoy .semDias { margin-bottom: 0; }
   .amrap { border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
   .amrap .serie { margin-top: 6px; }
   /* Todos los botones miden lo mismo y la letra no cambia de grosor: la barra no se mueve al cambiar de sección */
-  .barraAbajo button { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 2px; border: 0; border-radius: 999px; background: none; color: var(--texto); font-size: 12px; font-weight: 600; }
+  .barraAbajo button { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border: 0; border-radius: 999px; background: none; color: var(--texto); font-size: 11px; font-weight: 600; }
   .barraAbajo button[hidden] { display: none; }
   .barraAbajo button:disabled { opacity: .4; }
   .barraAbajo button .ico { width: 28px; height: 28px; stroke: currentColor; }
   .ico .lleno { fill: currentColor; } .menu .ico .lleno { fill: var(--acento); }
-  .barraAbajo button.activa { background: #081220; }
+  .barraAbajo button.activa { color: var(--acento); }
+  .barraAbajo button.activa::before { content: ''; position: absolute; inset: 0 -8px; z-index: -1; border-radius: 999px; background: rgba(3, 9, 18, .50); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14); }
   .globo { position: absolute; top: 4px; right: 18%; min-width: 18px; height: 18px; border-radius: 9px; background: var(--error); color: #fff; font-size: 11px; line-height: 18px; text-align: center; }
   .globo[hidden] { display: none; }
-  .lista li button.elegido { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
   body.conBarra .contenedor { padding-bottom: 96px; }
   details.grupo { background: var(--fondo); border: 1px solid var(--borde); border-radius: 12px; padding: 4px 12px; margin: 10px 0; }
   details.grupo summary { cursor: pointer; padding: 10px 0; font-weight: 700; list-style: none; display: flex; justify-content: space-between; }
@@ -316,8 +349,9 @@
     background: var(--degradado); color: #fff; text-align: center; padding: 24px; }
   .pantallaCarga[hidden] { display: none; }
   .pantallaCarga p { margin: 0; font-size: 18px; font-weight: 600; }
-  /* Mientras carga, la barra de abajo sigue a la vista (sin responder al toque, para no cortar un guardado) */
-  body:has(#pantallaCarga:not([hidden])) .barraAbajo { z-index: 110; pointer-events: none; }
+  /* Mientras carga, la barra de abajo sigue a la vista y se puede cambiar de sección; mientras guarda no responde al toque. */
+  body:has(#pantallaCarga:not([hidden])) .barraAbajo { z-index: 110; }
+  body:has(#pantallaCarga.guardando:not([hidden])) .barraAbajo { pointer-events: none; }
   .pantallaCarga .cargaMarca { font-size: 26px; font-weight: 700; }
   .pantallaCarga .suave { font-size: 14px; font-weight: 400; color: #b8c2cf; }
   /* Efecto gota: ondas que salen del centro y se desvanecen */
@@ -331,17 +365,31 @@
   @keyframes onda { 0% { transform: scale(.35); opacity: .9; } 100% { transform: scale(1); opacity: 0; } }
   @media (prefers-reduced-motion: reduce) { .gota .onda { animation-duration: 4s; } }
   /* Recuadros con volumen: azul en degradado (más claro arriba), borde azul suave, brillo arriba y sombra */
-  .tarjeta, .barraAbajo, details.grupo, .resumenHoy, .semana { background: var(--relieve); border-color: var(--borde); box-shadow: var(--sombra); }
-  .lista li button, .tarjetaProg, details.grupo .tarjetaProg { background: linear-gradient(160deg, #1a3150 0%, #0f1f33 100%); border-color: var(--borde);
+  .tarjeta, details.grupo, .resumenHoy, .semana { background: var(--relieve); border-color: var(--borde); box-shadow: var(--sombra); }
+  .tarjetaProg, details.grupo .tarjetaProg { background: linear-gradient(160deg, #1a3150 0%, #0f1f33 100%); border-color: var(--borde);
     box-shadow: 0 3px 10px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06); }
-  .barraAbajo { -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
-  /* Botones con el mismo volumen: azul profundo en degradado y letra blanca; Finalizar en verde del mismo estilo */
-  button.primario { background: linear-gradient(180deg, #1f5aa8 0%, #0e3570 100%); color: #fff; border: 1px solid #2c6bbd;
-    box-shadow: 0 6px 16px rgba(10, 60, 140, .45), inset 0 1px 0 rgba(255, 255, 255, .25); text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
+  /* Botones con volumen: azul profundo y letra blanca; el secundario, de cristal */
+  button.primario { background: var(--luz), #1f5aa8; color: #fff; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; box-shadow: var(--canto); text-shadow: 0 1px 1px rgba(0, 0, 0, .25); }
+  button.primario.segundo { background: var(--cristal); color: var(--texto); border: 1px solid rgba(255, 255, 255, .16); }
   button.primario:active { transform: translateY(1px); box-shadow: 0 2px 6px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .15); }
-  .fecha button, .fechaSel, .vista, .botonesFila button, .escala button { background: linear-gradient(180deg, #1a3150 0%, #0f1f33 100%);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .06); }
+  /* Inicio de sesión y registro; «Iniciar sesión» en el azul del audio con letra negra */
+  #pLogin button.primario, #pClave button.primario { border-color: rgba(255, 255, 255, .18); }
+  #pLogin button.primario.segundo { border: 1px solid var(--filo); }
+  #pLogin button.primario:not(.segundo) { background: var(--luz), var(--acento); color: var(--acento-texto); text-shadow: none; }
+  /* Botones de cristal */
+  .fecha button, .fechaSel, .vista, .botonesFila button, .escala button, .cambiar, .masSerie, .lista li button {
+    background: var(--cristal); border: 1px solid var(--filo); box-shadow: var(--canto); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); }
+  .vista.activa { border-color: var(--texto); }
+  .cambiar { border-radius: 50%; }
+  .lista li button.elegido { border-color: var(--acento); box-shadow: inset 0 0 0 1px var(--acento); }
+  .botonesFila button[aria-pressed=true], .escala button[aria-pressed=true] { background: var(--acento); color: var(--acento-texto); border-color: var(--acento); }
   input[type=email], input[type=password], input[type=text], input[type=search], input[type=time], input[type=date], textarea, select, .serie input { background: #0a1524; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35); }
+  /* Recuadros redondeados */
+  .tarjeta, details.grupo, .semana, .amrap { border-radius: 24px; }
+  .resumenHoy, .tarjetaProg, .cambioPanel, .nutPanel { border-radius: 20px; }
+  input[type=email], input[type=password], input[type=text], input[type=search], input[type=time], input[type=date], select, textarea, .serie input, .nutMetas div, .aviso, .opcionCambio, .lista li button { border-radius: 18px; }
+  .chatEscribir textarea { border-radius: 24px; }
+  .masSerie, .vista, .escala button, .nutBtns button, .botonesFila button { border-radius: 999px; }
 </style>
 
   <style>
@@ -533,6 +581,7 @@
           <div class="fechaSel"><div id="nutFechaTxt"></div></div>
           <button type="button" id="nutDespues" aria-label="Día siguiente">&rsaquo;</button>
         </div>
+        <div id="nutSemana" class="semDias" hidden></div>
         <div id="nutMetas" class="nutMetas" hidden></div>
         <div id="nutResumen" class="suave"></div>
         <button class="primario" id="btnNutEntr" type="button" hidden>Adherencia y plan (entrenador)</button>
@@ -597,6 +646,7 @@
         <div class="fila">
           <button class="enlace" id="btnVolver" type="button" hidden>&larr; Deportistas</button>
           <strong>Sesiones de Entrenamiento</strong>
+          <button class="recargar" id="btnActualizar" type="button" aria-label="Recargar" title="Recargar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></button>
         </div>
         <div class="fecha">
           <button type="button" id="diaAntes" aria-label="Semana anterior">&lsaquo;</button>
@@ -605,7 +655,6 @@
         </div>
         <!-- Semana del día elegido (cada día es un botón): gris descanso · azul oscuro falta · azul entrenado -->
         <div id="semanaDias" class="semDias" hidden></div>
-        <div class="actualizar"><button class="enlace" id="btnActualizar" type="button">Actualizar</button></div>
       </div>
 
       <div class="tarjeta listo" id="listoHoy" hidden>Listo por hoy ✓</div>
@@ -644,7 +693,7 @@
     <button type="button" id="navInicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.5L12 3.5l9.5 8M17.5 8V4.5H19v4.8M5 9.8v10.7h14V9.8"/><path class="lleno" d="M10 14.5h4v6h-4z"/></svg><span>Inicio</span></button>
     <button type="button" id="navSesion"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v5M16 3v5"/></svg><span>Sesión</span></button>
     <button type="button" id="navProg"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v18h18M3.5 14.5L8 10l4 4 6-7"/><path class="lleno" d="M20.5 4l-.9 5.2-4-3.4z"/></svg><span>Progreso</span></button>
-    <button type="button" id="navNut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8c-2.2-2.2-6.5-1.2-6.5 4 0 4.2 3.2 8.5 6.5 8.5s6.5-4.3 6.5-8.5c0-5.2-4.3-6.2-6.5-4zM12 8c0-2 1-3.5 3-4"/></svg><span>Nutrición</span></button>
+    <button type="button" id="navNut"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c0 4.6-3.4 7.5-8 7.5S4 8.6 4 4zM9.5 11.5v2h5v-2M4 13.5h16l1.2 6H2.8zM9 16.5h6M5.5 19.5V21M18.5 19.5V21"/></svg><span>Nutrición</span></button>
     <button type="button" id="navDep" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="3"/><circle cx="4.8" cy="8.5" r="2.1"/><circle cx="19.2" cy="8.5" r="2.1"/><path d="M6.2 19.5c0-3.6 2.4-6 5.8-6s5.8 2.4 5.8 6zM4.2 19.5H1.2c0-3.2 1.2-5.6 3.8-5.6.9 0 1.6.3 2.1.7M19.8 19.5h3c0-3.2-1.2-5.6-3.8-5.6-.9 0-1.6.3-2.1.7"/></svg><span>Deportistas</span><b id="navSolic" class="globo" hidden></b></button>
   </nav>
 
@@ -662,9 +711,12 @@
       <div id="chatAviso" class="chatAviso" role="alert" hidden></div>
       <div id="chatEtq" class="chatEtq" hidden><span id="chatEtqTxt"></span><button type="button" id="chatEtqX" aria-label="Quitar la etiqueta">✕</button></div>
       <div class="chatEscribir">
-        <button type="button" id="chatFoto" class="chatFoto" aria-label="Enviar una foto"></button>
         <textarea id="chatTxt" rows="1" maxlength="1000" placeholder="Escribe un mensaje" aria-label="Mensaje"></textarea>
-        <button type="submit" id="chatEnviar" class="chatEnviar">Enviar</button>
+        <div id="chatGrabando" class="chatGrabando" role="status" hidden></div>
+        <button type="button" id="chatFoto" class="rBtn" aria-label="Enviar foto o video"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h4l2-2.5h6L17 8h4v11H3z"/><circle cx="12" cy="13" r="3.6"/></svg></button>
+        <button type="button" id="chatDescartar" class="rBtn" aria-label="Borrar el audio" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        <button type="button" id="chatMic" class="rBtn azul" aria-label="Grabar un audio"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="lleno" x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg></button>
+        <button type="submit" id="chatEnviar" class="rBtn azul" aria-label="Enviar" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path class="lleno" d="M3 4l18 8-18 8 3-8zM6 12h7"/></svg></button>
       </div>
     </form>
   </div>
@@ -916,16 +968,31 @@ var Evolucion = (function () {
   }
 
   /* Pantalla de carga: se muestra mientras haya llamadas esperando; a los 20 s avisa de la conexión. */
-  var cargaN = 0, cargaReloj = null;
+  // Lecturas («Cargando…», «Actualizando…»): se puede cambiar de sección y la nueva tiene prioridad. Lo demás guarda: bloquea la barra.
+  var cargas = [], cargaReloj = null, navN = 0;
+  function pintarCarga() {
+    var p = $('pantallaCarga');
+    p.classList.toggle('guardando', cargas.some(function (c) { return !c.lee; }));
+    p.hidden = !cargas.length;
+    if (!cargas.length) clearTimeout(cargaReloj);
+  }
   function conCarga(txt, promesa) {
-    cargaN++;
+    var mia = { lee: /^(Cargando|Actualizando)/.test(txt || 'Cargando') };
+    cargas.push(mia);
     $('cargaTxt').textContent = txt || 'Cargando…';
-    $('cargaLenta').hidden = true; $('pantallaCarga').hidden = false;
+    $('cargaLenta').hidden = true; pintarCarga();
     clearTimeout(cargaReloj); cargaReloj = setTimeout(function () { $('cargaLenta').hidden = false; }, 20000);
-    function fin() { cargaN = Math.max(0, cargaN - 1); if (!cargaN) { clearTimeout(cargaReloj); $('pantallaCarga').hidden = true; } }
+    function fin() { var i = cargas.indexOf(mia); if (i >= 0) cargas.splice(i, 1); pintarCarga(); }
     return promesa.then(function (v) { fin(); return v; }, function (e) { fin(); throw e; });
   }
-
+  /** Se tocó la barra de abajo: lo que se estaba leyendo ya no tapa la pantalla ni la cambia, y se cierran los menús abiertos. */
+  function navegar() {
+    navN++;
+    cargas = cargas.filter(function (c) { return !c.lee; }); pintarCarga();
+    Array.prototype.forEach.call(document.querySelectorAll('.descPanel'), function (x) { x.parentNode.removeChild(x); });
+    if (!$('chatPanel').hidden) chatCerrar();
+  }
+  $('barraAbajo').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && !b.disabled) navegar(); }, true);
   function aviso(txt, tipo) {
     var a = $('aviso');
     if (!txt) { a.hidden = true; return; }
@@ -981,6 +1048,7 @@ var Evolucion = (function () {
     $('navInicio').disabled = $('navProg').disabled = $('navNut').disabled = !ind; $('navSesion').disabled = !estado.planilla;   // la grupal solo tiene sesión
     window.scrollTo(0, 0);
     descPintar();
+    teclado();
   }
 
   /** Si el servidor dice que la sesion murio, vuelve a entrar. Devuelve true si la respuesta sirve. */
@@ -1375,11 +1443,31 @@ var Evolucion = (function () {
   function nutFmt(iso) { var p = String(iso).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : ''; }
   function nutNum(x) { return x == null ? '' : String(x).replace('.', ','); }
   function nutAbrir() { mostrar('pNutricion'); nutCargar(nut.d && nut.d.rol === 'entrenador' ? nut.fecha : ''); }
+  var nutPide = 0;
   function nutCargar(fecha) {
-    conCarga('Cargando…', llamar('portalNutricion', estado.token, estado.ref, fecha || '')).then(function (r) {
-      if (!revisar(r)) return;
+    var mio = ++nutPide, nv = navN, ref = estado.ref;
+    conCarga('Cargando…', llamar('portalNutricion', estado.token, ref, fecha || '')).then(function (r) {
+      if (mio !== nutPide || nv !== navN || estado.ref !== ref || !revisar(r)) return;
       nut.d = r; nut.fecha = r.dia; nutPintar();
-    }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); });
+    }, function () { if (mio === nutPide && nv === navN) aviso('Sin conexión. Intenta de nuevo.', 'error'); });
+  }
+  /** Fila «Lu…Do» de Nutrición: azul = día con comidas registradas. Solo se abren los días que el servidor deja ver. */
+  function nutPintarSemana(d, min) {
+    var cs = $('nutSemana'); vaciar(cs); cs.hidden = !d.semana;
+    if (!d.semana) return;
+    var fila = h('div', { clase: 'fila7' }), n = 0;
+    d.semana.forEach(function (x, i) {
+      if (x.r) n++;
+      var est = x.r ? 'h' : x.d > d.hoy ? 'd' : 'p';
+      var b = h('button', { type: 'button', clase: 'dia ' + est + (x.d === d.dia ? ' sel' : ''), texto: LETRAS_SEM[i],
+        'aria-label': LETRAS_SEM[i] + ' ' + nutFmt(x.d) + (x.r ? ': con comidas registradas' : '') });
+      b.disabled = x.d > d.hoy || x.d < min;
+      b.addEventListener('click', function () { if (x.d !== nut.fecha) nutCargar(x.d); });
+      fila.appendChild(b);
+    });
+    var esta = d.semana.some(function (x) { return x.d === d.hoy; });
+    cs.appendChild(h('div', { clase: 'titulo' }, [h('span', { texto: esta ? 'Esta semana' : 'Semana' }), h('span', {}, [h('b', { texto: String(n) }), ' de 7 con registro'])]));
+    cs.appendChild(fila);
   }
   var NUT_ESTADOS = { s: 'Lo seguí', c: 'Lo cambié', n: 'No lo comí' };
   function nutPintar() {
@@ -1387,7 +1475,9 @@ var Evolucion = (function () {
     $('nutModo').textContent = d.modo === 'ent' ? 'Día de entrenamiento' : 'Día de descanso';
     $('nutFechaTxt').textContent = (d.dia === d.hoy ? 'Hoy · ' : '') + nutFmt(d.dia);
     $('nutDespues').disabled = d.dia >= d.hoy;
-    $('nutAntes').disabled = d.dia <= nutSuma(d.hoy, ent ? -60 : -1);
+    var min = nutSuma(d.hoy, ent ? -60 : -1);
+    $('nutAntes').disabled = d.dia <= min;
+    nutPintarSemana(d, min);
     var m = $('nutMetas'); vaciar(m); m.hidden = !d.metas;
     if (d.metas) [['kcal', 'kcal'], ['p', 'Prot (g)'], ['c', 'Carbo (g)'], ['g', 'Grasa (g)']].forEach(function (k) {
       m.appendChild(h('div', {}, [h('b', { texto: nutNum(d.metas[k[0]] == null ? '—' : Math.round(d.metas[k[0]])) }), k[1]]));
@@ -1502,8 +1592,9 @@ var Evolucion = (function () {
     ['F25', 'Proteína (g/kg)', 1], ['F26', 'Grasa (g/kg)', 1], ['F27', 'Comidas por día', 1], ['F28', 'Ajuste de descanso (kcal)', 1]];
   var NUT_PCLAVE = { F19: 'def', F20: 'sup', F21: 'sd', F22: 'sm', F25: 'prot', F26: 'grasa', F27: 'comidas', F28: 'ajDesc' };
   function nutEntrAbrir() {
+    var nv = navN;
     conCarga('Cargando…', llamar('portalNutricionEntrenador', estado.token, estado.ref)).then(function (r) {
-      if (!revisar(r)) return;
+      if (nv !== navN || !revisar(r)) return;
       nut.e = r; mostrar('pNutEntr'); nutEntrPintar();
     }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); });
   }
@@ -1642,16 +1733,17 @@ var Evolucion = (function () {
   });
 
   /* ---------- evaluacion (v4) ---------- */
+  var evalPide = 0;
   function cargarEvaluacion(mas) {
     estado.evalMas = !!mas;
     vaciar($('evalLista')); $('evalAviso').textContent = 'Cargando...';
     $('evalTitulo').textContent = mas ? 'Más evaluaciones' : 'Evaluación';
     $('btnMasEval').hidden = !!mas;
     mostrar('pEval');
-    var ref = estado.ref, lista = !mas && seccionLista('portalTestsLista', ref);
+    var ref = estado.ref, lista = !mas && seccionLista('portalTestsLista', ref), mio = ++evalPide, nv = navN;
     var pedido = mas ? llamar('portalTestsLista', estado.token, ref, true) : pedirSeccion('portalTestsLista', ref);
     (lista ? pedido : conCarga('Cargando evaluación…', pedido)).then(function (r) {
-      if (estado.ref !== ref || estado.evalMas !== !!mas) return;
+      if (mio !== evalPide || nv !== navN || estado.ref !== ref || estado.evalMas !== !!mas) return;
       if (!revisar(r)) { $('evalAviso').textContent = ''; return; }
       var d = r.datos;
       $('evalAviso').textContent = (d.poblacion ? 'Población: ' + d.poblacion + '. ' : '') + (d.aviso || '');
@@ -1661,7 +1753,7 @@ var Evolucion = (function () {
         if (mas && t.grupo !== grupoActual) { grupoActual = t.grupo; $('evalLista').appendChild(h('h3', { texto: t.grupo })); }
         $('evalLista').appendChild(pintarTest(t));
       });
-    }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); });
+    }, function () { if (nv === navN) aviso('Sin conexión. Intenta de nuevo.', 'error'); });
   }
 
   function pintarTest(t) {
@@ -1782,8 +1874,9 @@ var Evolucion = (function () {
     descPintar();
   }
 
+  var diaPide = 0;
   function cargarDia(vivo) {
-    var ref = estado.ref, fecha = estado.fecha, k = ref + '|' + fecha;
+    var ref = estado.ref, fecha = estado.fecha, k = ref + '|' + fecha, mio = ++diaPide, nv = navN;
     if (vivo) delete cacheDia[k];
     $('fechaTxt').textContent = fechaCorta(fecha);
     $('fechaElegir').value = fecha;
@@ -1817,12 +1910,13 @@ var Evolucion = (function () {
       pedido = conCarga(vivo ? 'Actualizando…' : 'Cargando el día…', pedirDia(ref, fecha, vivo));
     }
     pedido.then(function (r) {
-      if (estado.ref !== ref || estado.fecha !== fecha) return;   // ya se movio a otro dia
+      if (mio !== diaPide || estado.ref !== ref || estado.fecha !== fecha) return;   // ya se movio a otro dia
+      if (nv !== navN && !(r && r.ok)) return;                                        // ya está en otra sección
       if (!revisar(r)) return;
       pintarDia(r.datos);
       if (estado.mensajeLuego) { aviso(estado.mensajeLuego, 'ok'); estado.mensajeLuego = ''; }
       cargarVecinos(ref, fecha);
-    }, function () { if (estado.ref === ref && estado.fecha === fecha) aviso('Sin conexión. Intenta de nuevo.', 'error'); });
+    }, function () { if (nv === navN && estado.ref === ref && estado.fecha === fecha) aviso('Sin conexión. Intenta de nuevo.', 'error'); });
   }
 
   function dato(txt) { return txt === undefined || txt === null ? '' : String(txt); }
@@ -1923,7 +2017,7 @@ var Evolucion = (function () {
   function descEditar() {
     var ej = desc.ej, min = rueda(15, Math.min(15, Math.floor(desc.seg / 60)), 'min'), sg = rueda(59, desc.seg % 60, 'seg');
     var fondo = h('div', { clase: 'descPanel' });
-    var cerrar = function () { fondo.parentNode.removeChild(fondo); };
+    var cerrar = function () { fondo.classList.add('cerrando'); setTimeout(function () { if (fondo.parentNode) fondo.parentNode.removeChild(fondo); }, 240); };
     var boton = function (texto, clase, hacer) { var b = h('button', { clase: clase, type: 'button', texto: texto }); b.addEventListener('click', function () { hacer(); cerrar(); }); return b; };
     var equis = boton('✕', 'descCerrar', function () {});
     equis.setAttribute('aria-label', 'Cerrar');
@@ -2043,7 +2137,8 @@ var Evolucion = (function () {
     CAMPOS.forEach(function (c) {
       if (verC.indexOf(c[0]) < 0 && extraC.indexOf(c[0]) < 0 && hechas.some(function (x) { return dato(x[c[0]]) !== ''; })) extraC.push(c[0]);
     });
-    var conCarga = verC.indexOf('carga') >= 0 && !!(e.carga || e.pct || e.pctAdj);   // sin carga planificada (peso corporal), basta con las reps
+    // Ejercicios de carga (su primera casilla es kg): sin kg la serie no cuenta. Los demás, solo si el plan trae kg.
+    var conCarga = verC.indexOf('carga') >= 0 && (verC[0] === 'carga' || !!(e.carga || e.pct || e.pctAdj));
     var filasEj = [];
     var revisarCheck = function () {
       var meta = planN || maxN, llenas = 0;
@@ -2089,11 +2184,14 @@ var Evolucion = (function () {
       var planR = e.repsAdj || e.reps, objetivo = null, rr = refs.reps;
       if (e.esTiempo) { var sg = segDeTiempo(dato(planR)); if (sg) objetivo = Math.floor(sg / 60) + ':' + ('0' + sg % 60).slice(-2); }
       else { var mR = String(dato(planR)).match(/^\s*(\d+)/); if (mR) objetivo = mR[1]; }
-      var marcar = function () { bN.classList.toggle('hecha', String(rr.value).trim() !== '' || Array.prototype.some.call(linea.querySelectorAll('.tiempo input'), function (x) { return String(x.value).trim() !== ''; })); };
+      var kg = conCarga ? refs.carga : null, sinKg = function () { return !!kg && !String(kg.value).trim(); };
+      if (kg && kg.addEventListener) kg.addEventListener('input', function () { kg.classList.remove('falta'); });
+      var marcar = function () { bN.classList.toggle('hecha', !sinKg() && (String(rr.value).trim() !== '' || Array.prototype.some.call(linea.querySelectorAll('.tiempo input'), function (x) { return String(x.value).trim() !== ''; }))); };
       if (!objetivo || bloqueado || soloMirar()) bN.disabled = true;
       bN.addEventListener('click', function () {
         if (bN.disabled) return;
         var poner = String(rr.value).trim() === objetivo ? '' : objetivo;
+        if (sinKg() && kg.classList) { kg.classList.add('falta'); if (poner) return; }   // primero el kg
         var cas = e.esTiempo ? [linea.querySelector('.tiempo input:first-child'), linea.querySelector('.tiempo input:last-child')] : [rr];
         var val = e.esTiempo ? (poner ? poner.split(':').map(function (x) { return String(+x); }) : ['', '']) : [poner];
         cas.forEach(function (x, i) { if (x) { x.value = val[i]; x.dispatchEvent(new Event('input', { bubbles: true })); } });
@@ -2102,7 +2200,7 @@ var Evolucion = (function () {
       marcar();
       if (bloqueado) linea.appendChild(h('span', { clase: 'detalle', texto: 'anotada por tu entrenador' }));
       else if (!soloMirar() && !futuro()) {   // cámara de la serie: la foto va al chat con la etiqueta «Día · Ejercicio · serie n»
-        var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Enviar una foto al chat', 'aria-label': 'Enviar una foto de la serie ' + n });
+        var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Enviar foto o video al chat', 'aria-label': 'Enviar foto o video de la serie ' + n });
         bC.appendChild(iconoCamara());
         bC.addEventListener('click', function () {
           elegirFoto(function (file) {
@@ -2362,15 +2460,22 @@ var Evolucion = (function () {
         x.fila.appendChild(h('div', { clase: 'serie' }, [inK]));
       }
       refs.reps = { get value() { return repartir()[k]; } };
-      var fs = { e: x.e, n: 1, refs: refs, bloqueado: bloqueado, conCarga: false, cuenta: true,
+      var fs = { e: x.e, n: 1, refs: refs, bloqueado: bloqueado, conCarga: mon.ver[0] === 'carga', cuenta: true,
         inicial: CAMPOS.map(function (c) { return x.ya ? dato(x.ya[c[0]]) : ''; }).join('|') };
       x.fs = fs; filasSerie.push(fs);
     });
     var filasB = info.map(function (x) { return x.fs; });
     filasB.forEach(function (f) { f.claves = clavesB; });
+    /** El círculo de cada ejercicio: vueltas anotadas y, si es de carga, también su kg. */
+    function circulos(lleno) {
+      info.forEach(function (x, k) {
+        var ok = lleno && ((x.e.mon || { ver: ['carga'] }).ver[0] !== 'carga' || !!String(x.fs.refs.carga.value).trim());
+        x.fila.circulo.className = 'circulo' + (ok ? ' listo' : ''); x.fila.circulo.textContent = ok ? '✓' : String(num0 + k);
+      });
+    }
     function alEscribir() {
       var lleno = !!String(inV.value).trim();
-      info.forEach(function (x, k) { x.fila.circulo.className = 'circulo' + (lleno ? ' listo' : ''); x.fila.circulo.textContent = lleno ? '✓' : String(num0 + k); });
+      circulos(lleno);
       actualizarAvance();
       clearTimeout(reloj);
       if (lleno && !soloMirar() && !futuro()) reloj = setTimeout(function () { guardarAuto(filasB, titulo, ctx); }, AUTO_MS);
@@ -2382,8 +2487,7 @@ var Evolucion = (function () {
     var repuesto = borrReponer(ctx.bk, repos);
     if (repuesto) alEscribir();
     else {   // sin borrador: solo pinta los circulos (sin programar guardado)
-      var lleno0 = !!String(inV.value).trim();
-      info.forEach(function (x, k) { x.fila.circulo.className = 'circulo' + (lleno0 ? ' listo' : ''); x.fila.circulo.textContent = lleno0 ? '✓' : String(num0 + k); });
+      circulos(!!String(inV.value).trim());
       actualizarAvance();
     }
     return caja;
@@ -2474,9 +2578,9 @@ var Evolucion = (function () {
   $('btnIrProgreso').addEventListener('click', function () {
     mostrar('pProgreso'); progMostrarTodas = false; $('btnEvolucion').hidden = estado.datos.rol !== 'entrenador';
     var cont = $('progTarjetas'); vaciar(cont); $('progNota').textContent = 'Cargando...'; $('btnVerTodos').hidden = true;
-    var ref = estado.ref, lista = seccionLista('portalMiProgreso', ref), pedido = pedirSeccion('portalMiProgreso', ref);
+    var ref = estado.ref, nv = navN, lista = seccionLista('portalMiProgreso', ref), pedido = pedirSeccion('portalMiProgreso', ref);
     (lista ? pedido : conCarga('Cargando tu progreso…', pedido)).then(function (r) {
-      if (estado.ref !== ref) return;
+      if (estado.ref !== ref || nv !== navN) return;
       if (!revisar(r)) { $('progNota').textContent = ''; return; }
       progTodas = r.datos.tarjetas || [];
       $('progNota').textContent = progTodas.length ? '' : (r.datos.nota || 'Aún no hay datos para mostrar. Cuando anotes sesiones, series o evaluaciones aparecerán aquí.');
@@ -2485,9 +2589,9 @@ var Evolucion = (function () {
   });
   $('btnEvoVolver').addEventListener('click', function () { mostrar('pProgreso'); });
   $('btnEvolucion').addEventListener('click', function () {
-    var ref = estado.ref;
+    var ref = estado.ref, nv = navN;
     conCarga('Cargando la evolución…', llamar('portalEvolucion', estado.token, ref)).then(function (r) {
-      if (estado.ref !== ref || !revisar(r)) return;
+      if (nv !== navN || estado.ref !== ref || !revisar(r)) return;
       $('evoNombre').textContent = estado.planilla ? estado.planilla.nombre : ''; mostrar('pEvolucion');
       Evolucion.abrir($('evoCaja'), r.datos);
     }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); });
@@ -2539,13 +2643,16 @@ var Evolucion = (function () {
   }
 
   /** El grafico grande se pide al servidor solo al abrirlo (y al cambiar de periodo). */
+  var grafPide = 0;
   function abrirGrafico(id, ventana) {
+    var mio = ++grafPide, nv = navN;
     mostrar('pGrafico');
     vaciar($('grafLienzo')); $('grafNumero').hidden = true; $('grafLeyenda').textContent = 'Cargando...'; $('grafBase').textContent = '';
     conCarga('Cargando el gráfico…', llamar('portalProgresoGrafico', estado.token, estado.ref, id, ventana)).then(function (r) {
+      if (mio !== grafPide || nv !== navN) return;
       if (!revisar(r)) { mostrar('pProgreso'); return; }
       pintarGrafico(r.datos);
-    }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); mostrar('pProgreso'); });
+    }, function () { if (mio !== grafPide || nv !== navN) return; aviso('Sin conexión. Intenta de nuevo.', 'error'); mostrar('pProgreso'); });
   }
 
   function pintarGrafico(d) {
@@ -2664,14 +2771,17 @@ var Evolucion = (function () {
     cs.appendChild(fila);
     cs.hidden = false;
   }
-  // Al finalizar con «Hecha» marcada: el día queda entrenado en la fila y en los días ya cargados de la misma semana.
+  // Al finalizar: el día queda en azul en la fila y en los días ya cargados de la misma semana.
   function marcarEntrenado(fecha) {
+    function marcar(sd, dif) { if (dif >= 0 && dif <= 6 && sd.dias.charAt(dif) !== 'd') sd.dias = sd.dias.slice(0, dif) + 'h' + sd.dias.slice(dif + 1); }
     Object.keys(cacheDia).forEach(function (k) {
       var x = cacheDia[k], sd = x && x.semanaDias;
-      if (!sd || k.split('|')[0] !== estado.ref) return;
-      var dif = Math.round((Date.parse(fecha) - Date.parse(x.fecha)) / 86400000) + sd.elegido;
-      if (dif >= 0 && dif <= 6 && sd.dias.charAt(dif) !== 'd') sd.dias = sd.dias.slice(0, dif) + 'h' + sd.dias.slice(dif + 1);
+      if (sd && k.split('|')[0] === estado.ref) marcar(sd, Math.round((Date.parse(fecha) - Date.parse(x.fecha)) / 86400000) + sd.elegido);
     });
+    if (semPintada) {
+      marcar(semPintada.sd, Math.round((Date.parse(fecha) - Date.parse(semPintada.lunes)) / 86400000));
+      pintarSemana(semPintada.sd, sumarDias(semPintada.lunes, semPintada.sd.elegido));
+    }
   }
 
   // Día de descanso: la planilla dice Descanso, o el día está vacío en una semana que sí tiene sesiones.
@@ -3038,8 +3148,7 @@ var Evolucion = (function () {
       $('finalizarEstado').textContent = txt + (r.aviso ? ' ' + r.aviso : '');
       aviso('Guardado.', 'ok');
       estado.finalizadoDia = true; actualizarBloqueo();
-      var dAct = cacheDia[estado.ref + '|' + estado.fecha];
-      if (r.hecha && dAct && dAct.semanaDias) { marcarEntrenado(estado.fecha); pintarSemana(dAct.semanaDias, estado.fecha); }
+      if (estado.ref === ref) marcarEntrenado(fecha);
       olvidarDia();   // el dia cambio (hecha, logro): se vuelve a leer al volver a el
     }, function () { aviso('Sin conexión. No se guardó; intenta de nuevo.', 'error'); });
   });
@@ -3048,7 +3157,7 @@ var Evolucion = (function () {
      Pregunta si hay algo nuevo cada 60 s (20 s con el chat abierto) y solo con el portal a la vista. */
   function chatNuevo() { return { ref: null, abierto: false, estado: {}, ult: 0, etq: '', visto: 0, mirando: false, pide: 0, foco: null }; }
   var chat = chatNuevo();
-  function chatOlvidar() { chat = chatNuevo(); $('chatPanel').hidden = true; $('chatNum').hidden = true; $('chatTxt').value = ''; }
+  function chatOlvidar() { chatCallar(); audioDescartar(); chat = chatNuevo(); $('chatPanel').classList.remove('cerrando'); $('chatPanel').hidden = true; $('chatNum').hidden = true; $('chatTxt').value = ''; }
   function chatNumero() {
     var n = 0; Object.keys(chat.estado).forEach(function (k) { n += chat.estado[k].n || 0; });
     $('chatNum').textContent = n > 99 ? '99+' : String(n); $('chatNum').hidden = !n;
@@ -3092,19 +3201,20 @@ var Evolucion = (function () {
     });
   }
   function chatVerLista() {
-    chat.ref = null; chat.pide++; chat.etq = ''; chatAviso('');
+    audioDescartar(); chat.ref = null; chat.pide++; chat.etq = ''; chatAviso('');
     $('chatTitulo').textContent = 'Chats'; $('chatAtras').hidden = true; $('chatForm').hidden = true;
     chatPintarLista(); $('chatLista').scrollTop = 0;
   }
   function chatBorr() { return BORR + 'chat|' + chat.ref; }   // lo escrito y no enviado vuelve al reabrir
   function chatAlto() { var t = $('chatTxt'); t.style.height = 'auto'; t.style.height = Math.min(132, t.scrollHeight + 2) + 'px'; }
   function chatAbrir(ref, etq) {
+    audioDescartar();
     var p = estado.datos.planillas.filter(function (x) { return x.ref === ref; })[0];
     chat.ref = ref; chat.ult = 0; chat.etq = etq; chatAviso('');
     $('chatTitulo').textContent = estado.datos.rol === 'entrenador' ? dato(p && p.nombre) : 'Tu entrenador';
     $('chatAtras').hidden = estado.datos.planillas.length < 2; $('chatForm').hidden = false;
     $('chatEtqTxt').textContent = etq; $('chatEtq').hidden = !etq;
-    $('chatTxt').value = borrLeer(chatBorr()).v.t || ''; chatAlto();
+    $('chatTxt').value = borrLeer(chatBorr()).v.t || ''; chatAlto(); chatBarra();
     vaciar($('chatLista')); $('chatLista').appendChild(h('div', { clase: 'chatFecha', texto: 'Cargando…' }));
     chatLeer();
   }
@@ -3138,7 +3248,7 @@ var Evolucion = (function () {
   }
   /** Abre cámara o galería; llama a alElegir(archivo). */
   function elegirFoto(alElegir) {
-    var i = h('input', { type: 'file', accept: 'image/*' });
+    var i = h('input', { type: 'file', accept: 'image/*,video/*' });
     i.style.display = 'none'; document.body.appendChild(i);
     i.addEventListener('change', function () { var f = i.files && i.files[0]; if (i.parentNode) i.parentNode.removeChild(i); if (f) alElegir(f); });
     i.click();
@@ -3160,8 +3270,93 @@ var Evolucion = (function () {
       im.src = url;
     });
   }
-  /** Envía la foto al chat de ref. Promesa: true si salió. */
+  var VIDEO_MAX = 500 * 1024 * 1024;
+  /** Aviso fijo del video (se ve también sobre el chat); '' lo quita. */
+  function subiendo(txt) {
+    var x = $('subiendo');
+    if (!x) { x = h('div', { id: 'subiendo', clase: 'subiendo', role: 'status' }); document.body.appendChild(x); }
+    x.textContent = txt; x.hidden = !txt;
+  }
+  function leerB64(blob) {
+    return new Promise(function (ok, mal) {
+      var fr = new FileReader(); fr.onload = function () { ok(String(fr.result).split(',')[1]); }; fr.onerror = function () { mal(new Error('archivo')); }; fr.readAsDataURL(blob);
+    });
+  }
+  /** Repite hasta 5 veces si se corta la conexión (p. ej. al bloquear el celular). */
+  function conReintento(hacer, vez) {
+    vez = vez || 1;
+    return hacer().catch(function (err) {
+      if (vez >= 5) throw err;
+      return new Promise(function (ok) { setTimeout(ok, vez * 2000); }).then(function () { return conReintento(hacer, vez + 1); });
+    });
+  }
+  /** Sube un video por partes. Promesa: true si quedó en el chat. */
+  function enviarVideo(ref, file, etq) {
+    if (file.size > VIDEO_MAX) { aviso('El video pasa de 500 MB. Recórtalo e intenta de nuevo.', 'error'); return Promise.resolve(false); }
+    if ($('subiendo') && !$('subiendo').hidden) { aviso('Espera a que termine el video anterior.', 'error'); return Promise.resolve(false); }
+    var token = estado.token, despierto = null;
+    if (navigator.wakeLock) navigator.wakeLock.request('screen').then(function (w) { despierto = w; }, function () {});
+    var fin = function (ok, txt) {
+      subiendo(''); if (despierto) despierto.release();
+      aviso(txt, ok ? 'ok' : 'error'); return ok;
+    };
+    subiendo('Subiendo video 0 % · deja esta pantalla abierta');
+    return llamar('portalChatVideoIniciar', token, ref, etq || '', file.type || 'video/mp4', file.size).then(function (r) {
+      if (!r || !r.ok) { revisar(r); return fin(false, r && r.error ? r.error : 'No se pudo subir el video.'); }
+      var parte = function (desde, vez) {
+        return leerB64(file.slice(desde, desde + r.parte)).then(function (b64) {
+          return conReintento(function () { return llamar('portalChatVideoParte', token, ref, r.id, desde, b64); });
+        }).then(function (x) {
+          // Portal ocupado o tropiezo de Drive: se repite la misma parte.
+          if (x && !x.ok && (x.codigo === 'OCUPADO' || /No se pudo subir/.test(x.error)) && (vez || 0) < 4) {
+            return new Promise(function (ok) { setTimeout(ok, 3000); }).then(function () { return parte(desde, (vez || 0) + 1); });
+          }
+          if (!x || !x.ok) return fin(false, x && x.error ? x.error : 'No se pudo subir el video.');
+          if (x.fin) { chat.ult = 0; if (chat.abierto && chat.ref === ref) chatPintar(x); return fin(true, 'Video enviado al chat.'); }
+          subiendo('Subiendo video ' + Math.round((desde + r.parte) * 100 / file.size) + ' % · deja esta pantalla abierta');
+          return parte(desde + r.parte);
+        });
+      };
+      return parte(0);
+    }).catch(function () { return fin(false, 'No se pudo subir el video. Revisa la conexión e intenta de nuevo.'); });
+  }
+  var videosChat = {};   // id -> dirección local del video ya bajado ('' mientras baja)
+  function videoEnGlobo(caja, a, ref) {
+    vaciar(caja);
+    if (videosChat[a]) {
+      var v = h('video', { src: videosChat[a], controls: '', playsinline: '', preload: 'metadata' });
+      var g = h('a', { clase: 'guardarFoto', texto: 'Guardar', href: videosChat[a], download: 'video.mp4' });
+      caja.appendChild(v); caja.appendChild(g); return;
+    }
+    var b = h('button', { clase: 'verVideo', type: 'button', texto: '▶ Ver video' });
+    b.disabled = videosChat[a] === '';
+    if (b.disabled) b.textContent = 'Cargando video…';
+    b.addEventListener('click', function () {
+      var trozos = [], token = estado.token, aqui = function () { return $('chatLista').querySelector('[data-v="' + a + '"]'); };
+      var falla = function () { delete videosChat[a]; var c = aqui(); if (c) videoEnGlobo(c, a, ref); aviso('No se pudo cargar el video.', 'error'); };
+      var parte = function (desde) {
+        return conReintento(function () { return llamar('portalChatParte', token, ref, a, desde); }).then(function (r) {
+          if (!r || !r.ok) { falla(); return; }
+          var bin = atob(r.b64), u = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+          trozos.push(u);
+          var hasta = desde + u.length, c = aqui();
+          if (hasta < r.tam && u.length) {
+            if (c && c.firstChild) c.firstChild.textContent = 'Cargando video ' + Math.round(hasta * 100 / r.tam) + ' %';
+            return parte(hasta);
+          }
+          videosChat[a] = URL.createObjectURL(new Blob(trozos, { type: r.mime }));
+          if (c) videoEnGlobo(c, a, ref);
+        });
+      };
+      videosChat[a] = ''; b.disabled = true; b.textContent = 'Cargando video…';
+      parte(0).catch(falla);
+    });
+    caja.appendChild(b);
+  }
+  /** Envía la foto (o el video) al chat de ref. Promesa: true si salió. */
   function enviarFoto(ref, file, etq) {
+    if (/^video\//.test(file.type) || /\.(mov|mp4|webm)$/i.test(file.name || '')) return enviarVideo(ref, file, etq);
     aviso('Enviando la foto…');
     return achicarFoto(file).then(function (b64) {
       return llamar('portalChatFoto', estado.token, ref, etq || '', 'image/jpeg', b64);
@@ -3180,6 +3375,8 @@ var Evolucion = (function () {
     }, function () { img.alt = 'No se pudo cargar la foto'; });
   }
   function chatPintar(r) {
+    // Con un video andando no se repinta (lo cortaría); se hará en la próxima lectura.
+    if (chat.ult > 0 && [].some.call($('chatLista').querySelectorAll ? $('chatLista').querySelectorAll('video') : [], function (v) { return !v.paused; })) return;
     var l = $('chatLista'), abajo = chat.ult <= 0 || l.scrollHeight - l.scrollTop - l.clientHeight < 80, antes = '';
     var dos = function (n) { return ('0' + n).slice(-2); };
     chat.ult = r.ult || -1; vaciar(l);
@@ -3189,17 +3386,124 @@ var Evolucion = (function () {
       if (dia !== antes) { l.appendChild(h('div', { clase: 'chatFecha', texto: dia })); antes = dia; }
       var g = h('div', { clase: 'chatGlobo' + (m.yo ? ' mio' : '') });
       if (m.etq || m.com) g.appendChild(h('div', { clase: 'etq', texto: (m.com ? 'Observación' + (m.etq ? ' · ' : '') : '') + m.etq }));
-      if (m.a) {
+      if (m.a && m.v) {
+        var cv = h('div', { 'data-v': m.a });
+        g.appendChild(cv); videoEnGlobo(cv, m.a, chat.ref);
+      } else if (m.a && m.au) {
+        g.appendChild(audioGlobo(m.a, chat.ref));
+      } else if (m.a) {
         var im = h('img', { alt: 'Cargando foto…' }), gf = h('a', { clase: 'guardarFoto', texto: 'Guardar', href: '#' });
         im.addEventListener('click', function () { im.classList.toggle('grande'); });
         gf.addEventListener('click', function (ev) { if (!fotosChat[m.a]) { ev.preventDefault(); return; } gf.href = fotosChat[m.a]; gf.download = 'foto.jpg'; });
         g.appendChild(im); g.appendChild(gf); chatFotoPonerEn(im, m.a, chat.ref);
       } else g.appendChild(h('div', { texto: m.texto }));
-      g.appendChild(h('div', { clase: 'hora', texto: dos(d.getHours()) + ':' + dos(d.getMinutes()) }));
+      g.appendChild(h('div', { clase: 'hora', texto: (m.au ? m.texto.replace('Audio · ', '') + ' · ' : '') + dos(d.getHours()) + ':' + dos(d.getMinutes()) }));
       l.appendChild(g);
     });
     if (abajo) l.scrollTop = l.scrollHeight;
   }
+  /* ---------- audios del chat (2026-12-22): se graban con el micrófono (hasta 3 min) y se envían como las fotos ---------- */
+  var AUDIO_SEG = 180, grab = null;   // grab: la grabación en curso o lista para enviar
+  var SIN_MIC = 'No se pudo usar el micrófono. Revisa el permiso o abre el portal en janosalas.github.io/portal-app';
+  var audiosChat = {}, pidiendoAudio = {}, reproductor = null;
+  /** Qué botones se ven: cámara y micrófono; al escribir, «Enviar»; grabando, borrar y «Enviar». */
+  function chatBarra() {
+    var g = !!grab, hay = !!$('chatTxt').value.trim();
+    $('chatTxt').hidden = g; $('chatGrabando').hidden = !g; $('chatFoto').hidden = g; $('chatDescartar').hidden = !g;
+    $('chatMic').hidden = g || hay; $('chatEnviar').hidden = !(g || hay);
+  }
+  function audioSoltar(g) { clearInterval(g.tic); if (g.stream) g.stream.getTracks().forEach(function (t) { t.stop(); }); }
+  function audioDescartar() {
+    var g = grab; if (!g) return;
+    grab = null; audioSoltar(g);
+    if (g.rec && g.rec.state !== 'inactive') g.rec.stop();
+    chatBarra();
+  }
+  function audioTiempo(g) {
+    var s = Math.min(AUDIO_SEG, Math.round((Date.now() - g.ini) / 1000));
+    if (g === grab) $('chatGrabando').textContent = 'Grabando ' + mmss(s);
+    return s;
+  }
+  function audioParar(g) {   // deja la grabación lista (o la envía si ya se tocó «Enviar»)
+    g.seg = audioTiempo(g); clearInterval(g.tic);
+    if (g.rec.state !== 'inactive') g.rec.stop();
+  }
+  function audioGrabar() {
+    if (grab || !chat.ref) return;
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.MediaRecorder) { chatAviso(SIN_MIC); return; }
+    var g = grab = { ref: chat.ref };
+    chatAviso(''); $('chatGrabando').textContent = 'Abriendo el micrófono…'; chatBarra();
+    navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+      g.stream = stream;
+      if (grab !== g) { audioSoltar(g); return; }
+      var mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg;codecs=opus'].filter(function (m) { return MediaRecorder.isTypeSupported(m); })[0];
+      var trozos = [];
+      g.rec = new MediaRecorder(stream, mime ? { mimeType: mime, audioBitsPerSecond: 64000 } : {});
+      g.rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) trozos.push(ev.data); };
+      g.rec.onstop = function () {
+        audioSoltar(g);
+        if (grab !== g) return;
+        g.blob = new Blob(trozos, { type: String(g.rec.mimeType || mime || 'audio/webm').split(';')[0] });
+        if (g.enviar) audioMandar(g); else $('chatGrabando').textContent = 'Audio listo ' + mmss(g.seg);
+      };
+      g.rec.start(); g.ini = Date.now(); audioTiempo(g);
+      g.tic = setInterval(function () { if (audioTiempo(g) >= AUDIO_SEG) audioParar(g); }, 250);
+    }).catch(function () { if (grab !== g) return; audioDescartar(); chatAviso(SIN_MIC); });
+  }
+  function audioEnviar() {
+    var g = grab; if (!g || !g.rec) return;
+    g.enviar = true;
+    if (g.blob) audioMandar(g); else if (g.rec.state !== 'inactive') audioParar(g);
+  }
+  function audioMandar(g) {
+    var ref = g.ref, etq = chat.etq, blob = g.blob;
+    grab = null; chatBarra(); aviso('Enviando el audio…');
+    // Si no sale, queda listo para volver a enviarlo (mientras siga en ese chat).
+    var vuelve = function (txt) {
+      if (chat.ref === ref && !grab) { g.enviar = false; grab = g; chatBarra(); $('chatGrabando').textContent = 'Audio listo ' + mmss(g.seg); chatAviso(txt); }
+      else aviso(txt, 'error');
+    };
+    leerB64(blob).then(function (b64) { return llamar('portalChatAudio', estado.token, ref, etq || '', blob.type, b64, g.seg); }).then(function (r) {
+      if (r && r.ok) { aviso('Audio enviado.', 'ok'); chat.ult = 0; if (chat.ref === ref) { chat.etq = ''; $('chatEtq').hidden = true; chatPintar(r); } return; }
+      if (r && (r.codigo === 'SESION' || r.codigo === 'CREAR_CLAVE')) { chatCerrar(); revisar(r); return; }
+      vuelve(r && r.error ? r.error : 'No se pudo enviar el audio.');
+    }, function () { vuelve('Sin conexión. Revisa si el audio salió antes de repetirlo.'); });
+  }
+  var OLAS = [8, 14, 22, 12, 18, 26, 16, 10, 20, 24, 12, 8, 16, 22, 14, 10];
+  function audioGlobo(a, ref) {
+    var bt = h('button', { type: 'button', texto: '▶', 'aria-label': 'Escuchar el audio' });
+    var olas = h('span', { 'aria-hidden': 'true' }, OLAS.map(function (n) { var i = h('i', {}); i.style.height = n + 'px'; return i; }));
+    var caja = h('div', {}), fila = h('div', { clase: 'audioMsg' }, [bt, olas]);
+    caja.appendChild(fila);
+    var listo = function (x) {
+      bt.disabled = false;
+      caja.appendChild(h('a', { clase: 'guardarFoto', texto: 'Guardar', href: x.url, download: 'audio.' + x.ext }));
+      bt.addEventListener('click', function () {
+        if (!reproductor) reproductor = new Audio();
+        if (reproductor.src === x.url && !reproductor.paused) { reproductor.pause(); return; }
+        if (reproductor.onpause) reproductor.onpause();
+        reproductor.onpause = reproductor.onended = function () { bt.textContent = '▶'; };
+        if (reproductor.src !== x.url) reproductor.src = x.url;
+        bt.textContent = '❚❚';
+        reproductor.play().catch(function () { bt.textContent = '▶'; aviso('Este aparato no puede reproducir ese audio.', 'error'); });
+      });
+    };
+    if (audiosChat[a]) { listo(audiosChat[a]); return caja; }
+    bt.disabled = true;
+    // Se baja al pintar (como las fotos): así el toque en ▶ suena al tiro, sin esperar (el iPhone lo exige).
+    pidiendoAudio[a] = pidiendoAudio[a] || llamar('portalChatArchivo', estado.token, ref, a).then(function (r) {
+      if (!r || !r.ok) throw new Error('audio');
+      var bin = atob(r.b64), u = new Uint8Array(bin.length);
+      for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i);
+      audiosChat[a] = { url: URL.createObjectURL(new Blob([u], { type: r.mime })), ext: /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm' };
+      return audiosChat[a];
+    });
+    pidiendoAudio[a].then(listo, function () { delete pidiendoAudio[a]; fila.appendChild(h('span', { texto: 'No se pudo cargar' })); });
+    return caja;
+  }
+  $('chatMic').addEventListener('click', audioGrabar);
+  $('chatDescartar').addEventListener('click', audioDescartar);
+
   /** «Lun 22/12 · Sentadilla · serie 3» si está a la vista la sesión de un día; '' si no. */
   function chatEtiqueta() {
     if ($('pHoy').hidden || !estado.ref || !estado.fecha) return '';
@@ -3207,7 +3511,19 @@ var Evolucion = (function () {
     var f = chat.foco && chat.foco.ref === estado.ref && chat.foco.fecha === estado.fecha ? chat.foco : null;
     return d.charAt(0).toUpperCase() + d.slice(1) + ' ' + p[2] + '/' + p[1] + (f ? ' · ' + f.ej + (f.serie ? ' · serie ' + f.serie : '') : '');
   }
-  function chatCerrar() { chat.abierto = false; chat.pide++; chat.ref = null; $('chatPanel').hidden = true; }
+  /** Nada sigue sonando con el chat cerrado. */
+  function chatCallar() {
+    if (reproductor) reproductor.pause();
+    var l = $('chatLista');
+    if (l.querySelectorAll) [].forEach.call(l.querySelectorAll('video'), function (v) { v.pause(); });
+  }
+  function chatCerrar() {
+    var p = $('chatPanel');
+    chatCallar(); audioDescartar(); chat.abierto = false; chat.pide++; chat.ref = null;
+    if (p.hidden) return;
+    p.classList.add('cerrando');   // vuelve a su botón y recién se esconde
+    setTimeout(function () { if (p.classList.contains('cerrando')) { p.classList.remove('cerrando'); p.hidden = true; } }, 240);
+  }
   // Último ejercicio (y serie) que se tocó en la sesión: va en la etiqueta.
   $('sesiones').addEventListener('focusin', function (ev) {
     var ej = ev.target.closest('.ejercicio'), s = ev.target.closest('.serie'), n = s && s.querySelector('.nserie');
@@ -3216,13 +3532,12 @@ var Evolucion = (function () {
   $('chatBtn').addEventListener('click', function () {
     if (!estado.datos) return;
     var ps = estado.datos.planillas, etq = chatEtiqueta();
-    chat.abierto = true; $('chatPanel').hidden = false;
+    chat.abierto = true; $('chatPanel').classList.remove('cerrando'); $('chatPanel').hidden = false;
     // Desde la sesión de un día, directo al chat de ese deportista. Si no: el deportista, a su chat; el entrenador, a la lista.
     if (etq) chatAbrir(estado.ref, etq);
     else if (estado.datos.rol !== 'entrenador' && (estado.ref || ps.length === 1)) chatAbrir(estado.ref || ps[0].ref, '');
     else { chatVerLista(); chatMirar(); }
   });
-  $('chatFoto').appendChild(iconoCamara());
   $('chatFoto').addEventListener('click', function () {
     var ref = chat.ref; if (!ref) return;
     elegirFoto(function (file) {
@@ -3233,10 +3548,11 @@ var Evolucion = (function () {
   $('chatCerrar').addEventListener('click', chatCerrar);
   $('chatAtras').addEventListener('click', chatVerLista);
   $('chatEtqX').addEventListener('click', function () { chat.etq = ''; $('chatEtq').hidden = true; });
-  $('chatTxt').addEventListener('input', function () { chatAlto(); if (this.value) borrPoner(chatBorr(), 't', this.value); else borrQuitar(chatBorr(), ['t']); });
+  $('chatTxt').addEventListener('input', function () { chatAlto(); chatBarra(); if (this.value) borrPoner(chatBorr(), 't', this.value); else borrQuitar(chatBorr(), ['t']); });
   $('chatPanel').addEventListener('keydown', function (ev) { if (ev.key === 'Escape') chatCerrar(); });
   $('chatForm').addEventListener('submit', function (ev) {
     ev.preventDefault();
+    if (grab) { audioEnviar(); return; }
     var ref = chat.ref, t = $('chatTxt').value.trim(), bk = chatBorr(), bt = $('chatEnviar'), mio;
     if (!ref || !t || bt.disabled) return;
     mio = ++chat.pide; bt.disabled = true; $('chatTxt').readOnly = true; chatAviso('');
@@ -3245,7 +3561,7 @@ var Evolucion = (function () {
       fin();
       if (r && r.ok) borrQuitar(bk, ['t']);
       if (chat.ref !== ref || !chatRevisar(r)) return;   // ya cerró, está en otro chat o no se guardó
-      $('chatTxt').value = ''; chatAlto(); chat.etq = ''; $('chatEtq').hidden = true;
+      $('chatTxt').value = ''; chatAlto(); chatBarra(); chat.etq = ''; $('chatEtq').hidden = true;
       if (mio === chat.pide) { chat.ult = 0; chatPintar(r); } else chatLeer();
     }, function () { fin(); if (chat.ref === ref) chatAviso('Sin conexión. Revisa si el mensaje salió antes de repetirlo.'); });
   });
@@ -3258,11 +3574,23 @@ var Evolucion = (function () {
     if (e.touches.length > 1 || !e.cancelable) return;
     var dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty, r = document.scrollingElement;
     if (!dy || Math.abs(dx) > Math.abs(dy)) return;
+    var menu = !!(document.querySelector && document.querySelector('.descPanel, #chatPanel:not([hidden])'));   // con un menú abierto el fondo no se mueve
     for (var n = e.target; n && n !== document.body && n !== r; n = n.parentElement) {
       if (n.type === 'range' || (n.scrollHeight > n.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(n).overflowY))) return;
     }
-    if (dy > 0 ? r.scrollTop <= 0 : r.scrollTop >= r.scrollHeight - window.innerHeight - 1) e.preventDefault();
+    if (menu || (dy > 0 ? r.scrollTop <= 0 : r.scrollTop >= r.scrollHeight - window.innerHeight - 1)) e.preventDefault();
   }, { passive: false });
+
+  /* Sin zoom con dos dedos en iPhone (lo demás lo frenan «touch-action» y el «viewport»). */
+  document.addEventListener('gesturestart', function (e) { e.preventDefault(); });
+  /* Con el teclado abierto se esconde la barra de abajo. */
+  function teclado() {
+    var x = document.activeElement, tactil = window.matchMedia('(pointer: coarse)').matches;
+    document.body.classList.toggle('escribiendo', tactil && !!x && x.matches('textarea:not([readonly]), input:not([type=checkbox]):not([type=radio]):not([type=date]):not([type=time]):not([type=file]):not([type=range])') && x.getClientRects().length > 0);
+  }
+  document.addEventListener('focusin', teclado);
+  document.addEventListener('focusout', function () { setTimeout(teclado, 100); });
+  document.addEventListener('click', function () { setTimeout(teclado, 100); });
 
   /* ---------- arranque ---------- */
   var t = leerToken();
