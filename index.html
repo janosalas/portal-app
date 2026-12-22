@@ -1878,12 +1878,13 @@ var Evolucion = (function () {
   /* ---------- temporizador de descanso (2026-12-21) ----------
      Parte solo al anotar la medida principal de una serie, con el «descanso» (s) del plan.
      El tiempo que cambia el entrenador queda en este teléfono, por planilla y ejercicio. */
+  var DESC_SIN_PLAN = 30;   // ejercicio sin «descanso» en el plan (p. ej. la activación)
   var desc = { fin: 0, ej: '', seg: 0, ref: null, hay: false, tic: null };
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function descClave(ej) { return 'pp_desc|' + estado.ref + '|' + ej; }
   function descSeg(ej, plan) {
     try { var v = parseInt(localStorage.getItem(descClave(ej)), 10); if (v > 0) return v; } catch (e) { /* sin almacenamiento */ }
-    return parseInt(plan, 10) || 0;
+    return parseInt(plan, 10) || DESC_SIN_PLAN;
   }
   function descDetener() { clearInterval(desc.tic); desc.fin = 0; }
   function descIniciar(ej, seg) {
@@ -3110,12 +3111,20 @@ var Evolucion = (function () {
     });
   }
   /* ---------- fotos del chat (entrega 1) ---------- */
+  /** Cámara dentro de cuatro esquinas (como la de la app Metric). */
   function iconoCamara() {
     var ns = 'http://www.w3.org/2000/svg', s = document.createElementNS(ns, 'svg');
     s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true');
-    var p = document.createElementNS(ns, 'path');
-    p.setAttribute('d', 'M4 7h3l1.5-2h7L17 7h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1zm8 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8zm0 2a2 2 0 1 1 0 4 2 2 0 0 1 0-4z');
-    p.setAttribute('fill', 'currentColor'); s.appendChild(p); return s;
+    var trazo = function (d, attrs) {
+      var p = document.createElementNS(ns, 'path'); p.setAttribute('d', d);
+      Object.keys(attrs).forEach(function (k) { p.setAttribute(k, attrs[k]); }); s.appendChild(p);
+    };
+    trazo('M2 7.5V5a3 3 0 0 1 3-3h2.5M16.500 2H19a3 3 0 0 1 3 3v2.500M22 16.500V19a3 3 0 0 1-3 3h-2.500M7.500 22H5a3 3 0 0 1-3-3v-2.500',
+      { fill: 'none', stroke: 'currentColor', 'stroke-width': '2', 'stroke-linecap': 'round' });
+    trazo('M7 8.200h1.800l1-1.600h4.400l1 1.600H17a1.300 1.300 0 0 1 1.300 1.300v6.200A1.300 1.300 0 0 1 17 17H7a1.300 1.300 0 0 1-1.300-1.300V9.500A1.300 1.300 0 0 1 7 8.200z' +
+      'M12 9.400a2.900 2.900 0 1 0 0 5.800 2.900 2.900 0 1 0 0-5.800zM12 10.700a1.600 1.600 0 1 1 0 3.200 1.600 1.600 0 1 1 0-3.200z',
+      { fill: 'currentColor', 'fill-rule': 'evenodd' });
+    return s;
   }
   /** Abre cámara o galería; llama a alElegir(archivo). */
   function elegirFoto(alElegir) {
