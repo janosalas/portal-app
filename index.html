@@ -546,7 +546,7 @@
         <div class="fila">
           <strong>Mi progreso</strong>
         </div>
-        <button class="primario" id="btnEvolucion" type="button" hidden>Evolución 3D (solo entrenador)</button>
+        <button class="primario" id="btnEvolucion" type="button" hidden>Evolución del deportista</button>
         <div id="progTarjetas" class="rejilla"></div>
         <button class="enlace" id="btnVerTodos" type="button" hidden>Ver todos</button>
         <div id="progNota" class="suave"></div>
@@ -571,6 +571,7 @@
         </div>
         <div id="grafNumero" class="numGrande" hidden></div>
         <div id="grafPeriodos" class="botonesFila"></div>
+        <div id="grafModo" class="botonesFila" hidden></div>
         <div id="grafLienzo" class="lienzo"></div>
         <div id="grafLeyenda" class="suave"></div>
         <div id="grafBase" class="suave"></div>
@@ -744,7 +745,7 @@
   .evoBotones button { padding: 8px 12px; border-radius: 999px; border: 1px solid var(--borde); background: transparent; color: var(--texto); font-size: 14px; }
   .evoBotones button[aria-pressed="true"] { border-color: var(--acento); color: var(--acento); font-weight: 600; }
   .evoBotones .muestra { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; }
-  #evoLienzo { width: 100%; height: 380px; }
+  #evoLienzo, #graf3d { width: 100%; height: 380px; }
   #evoBarra { width: 100%; }
 </style>
 <script>
@@ -907,7 +908,72 @@ var Evolucion = (function () {
     cargar().then(function () { if (e === yo) { if (!e.lienzo.classList.contains('js-plotly-plot')) e.lienzo.textContent = ''; dibujar(); } },
       function () { if (e === yo) e.lienzo.textContent = 'No se pudo cargar el gráfico. Revisa tu conexión e intenta de nuevo.'; });
   }
+  /* ---------- un gráfico de «Mi progreso» en 3D (solo entrenador; 2026-12-22): los mismos datos y valores que el 2D ---------- */
+  var g3 = null;
+  function soltar3D() { if (g3 && window.Plotly) Plotly.purge(g3); g3 = null; }
+  function trazas3D(d) {
+    var T = [], series = d.series.filter(function (s) { return s.pts.length; }), todos = [];
+    series.forEach(function (s) { todos = todos.concat(s.pts); }); if (d.plan) todos = todos.concat(d.plan);
+    var xs = todos.map(function (p) { return ms(p.x); }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    if (x1 === x0) { x0 -= 3 * DIA; x1 += 3 * DIA; }
+    var ys = todos.map(function (p) { return p.y; }); if (d.banda) ys.push(d.banda.min, d.banda.max);
+    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pad;
+    if (d.tipo === 'barras') { y0 = Math.min(0, y0); y1 += (y1 - y0) * 0.1 || 1; }
+    else if (d.tipo === 'semaforo') { y0 = 0.5; y1 = 3.5; }
+    else { pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad; }
+    function f(t) { return new Date(t).toISOString().slice(0, 19).replace('T', ' '); }
+    function texto(p) { return fecha(p.x) + ': ' + (d.tipo === 'semaforo' ? (p.t || '') : num(p.y) + ' ' + (d.unidad || '')) + (p.e ? ' ★ mejora real' : ''); }
+    function marcas(pts, i, col) {
+      return { type: 'scatter3d', mode: 'markers+text', x: pts.map(function (p) { return p.x; }), y: pts.map(function () { return i; }), z: pts.map(function (p) { return p.y; }),
+        marker: { color: col, size: d.tipo === 'linea' || d.tipo === 'doble' ? 4 : 6, line: { color: '#ffffff', width: 1 } }, text: pts.map(function (p) { return p.e ? '★' : ''; }), textposition: 'top center',
+        textfont: { color: '#ffe066', size: 16 }, hovertext: pts.map(texto), hoverinfo: 'text', showlegend: false };
+    }
+    function caja(p, i, col, opaco, medio) {
+      var t = ms(p.x), a = f(t - medio), b = f(t + medio), ya = i - ANCHO, yb = i + ANCHO;
+      return { type: 'mesh3d', x: [a, b, b, a, a, b, b, a], y: [ya, ya, yb, yb, ya, ya, yb, yb], z: [0, 0, 0, 0, p.y, p.y, p.y, p.y], alphahull: 0, color: col, opacity: opaco, flatshading: true, hovertext: texto(p), hoverinfo: 'text' };
+    }
+    series.forEach(function (s, i) {
+      var col = i ? COLORES[1] : COLORES[0], P = s.pts;
+      if (d.tipo === 'barras') {
+        var medio = Math.max(1, Math.min(3, (x1 - x0) / DIA / Math.max(6, P.length) * 0.3)) * DIA;
+        P.forEach(function (p) { T.push(caja(p, 0, col, 1, medio)); });
+        if (d.plan) d.plan.forEach(function (p) { T.push(caja(p, 1, '#8a94a3', 0.55, medio)); });
+        return;
+      }
+      if (d.tipo === 'linea' || d.tipo === 'doble') {
+        var X = P.map(function (p) { return p.x; }), Z = P.map(function (p) { return p.y; });
+        if (P.length > 1) T.push({ type: 'surface', x: [X, X], y: [X.map(function () { return i - ANCHO; }), X.map(function () { return i + ANCHO; })], z: [Z, Z], colorscale: [[0, col], [1, col]], showscale: false, opacity: 0.85, hoverinfo: 'skip', contours: { x: { highlight: false }, y: { highlight: false }, z: { highlight: false } } });
+        T.push(marcas(P, i, col)); return;
+      }
+      var cols = d.tipo === 'semaforo' ? P.map(function (p) { return ({ verde: '#3fb97a', 'verde alto': '#3fb97a', amarillo: '#e0a93b', rojo: '#e5564f' })[p.t] || '#8a94a3'; }) : col, lx = [], ly = [], lz = [];
+      P.forEach(function (p) { lx.push(p.x, p.x, null); ly.push(i, i, null); lz.push(y0, p.y, null); });
+      T.push({ type: 'scatter3d', mode: 'lines', x: lx, y: ly, z: lz, line: { color: d.tipo === 'semaforo' ? '#8a94a3' : col, width: 4 }, hoverinfo: 'skip', showlegend: false });
+      T.push(marcas(P, i, cols));
+    });
+    var carriles = d.tipo === 'barras' && d.plan ? 2 : Math.max(1, series.length), fondo = carriles - 0.45, borde = [f(x0), f(x1)];
+    if (d.banda) T.push({ type: 'surface', x: [borde, borde], y: [[fondo, fondo], [fondo, fondo]], z: [[d.banda.min, d.banda.min], [d.banda.max, d.banda.max]], colorscale: [[0, '#3fb97a'], [1, '#3fb97a']], showscale: false, opacity: 0.25, hoverinfo: 'skip' });
+    if (d.marca && ms(d.marca.x) >= x0 && ms(d.marca.x) <= x1) T.push({ type: 'scatter3d', mode: 'lines', x: [d.marca.x, d.marca.x], y: [fondo, fondo], z: [y0, y1], line: { color: '#ffffff', width: 3, dash: 'dash' }, hoverinfo: 'skip', showlegend: false });
+    var ejeZ = { range: [y0, y1], gridcolor: '#33475f', color: '#b8c2cf', title: { text: '' } };
+    if (d.tipo === 'semaforo') { ejeZ.tickvals = [1, 2, 3]; ejeZ.ticktext = ['Verde', 'Amarillo', 'Rojo']; }
+    return { datos: T, escena: { xaxis: { type: 'date', range: [f(x0 - 4 * DIA), f(x1 + 4 * DIA)], nticks: 4, tickformat: '%d-%m-%y', gridcolor: '#33475f', color: '#b8c2cf', title: { text: '' } }, zaxis: ejeZ,
+      yaxis: { range: [-0.6, carriles - 0.4], showticklabels: false, gridcolor: '#33475f', title: { text: '' } }, aspectmode: 'manual', aspectratio: { x: 1.15, y: carriles > 1 ? 0.7 : 0.45, z: 0.9 }, dragmode: 'turntable' } };
+  }
+  function grafico3D(caja, d) {
+    soltar3D();
+    var lienzo = el('div', 'Cargando el gráfico…', { id: 'graf3d' }), vista = 'Girada', vez = 0; g3 = lienzo;
+    lienzo.style.touchAction = 'none'; caja.appendChild(lienzo);
+    function pintar3D() {
+      if (g3 !== lienzo || !window.Plotly) return;
+      var t = trazas3D(d); var v = VISTAS[vista]; t.escena.camera = { eye: { x: v.x * 1.15, y: v.y * 1.15, z: v.z * 1.15 } };   // un poco más lejos: que no se corten los números t.escena.uirevision = vista + vez;
+      Plotly.react(lienzo, t.datos, { paper_bgcolor: 'rgba(0,0,0,0)', font: { color: '#e8eef6', size: 11 }, margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, hoverlabel: { align: 'left' }, scene: t.escena }, { displayModeBar: false, responsive: true, scrollZoom: false });
+    }
+    var f = fila(Object.keys(VISTAS), -1, function (i) { vista = Object.keys(VISTAS)[i]; vez++; pintar3D(); }); caja.appendChild(f);
+    cargar().then(function () { if (g3 === lienzo) { lienzo.textContent = ''; pintar3D(); } },
+      function () { if (g3 === lienzo) lienzo.textContent = 'No se pudo cargar el gráfico. Revisa tu conexión e intenta de nuevo.'; });
+  }
+
   return {
+    grafico3D: grafico3D, soltar3D: soltar3D, puede3D: conWebgl,
     abrir: function (caja, datos) {
       soltar(); var w = conWebgl();
       e = { caja: caja, d: datos, ver: {}, per: PERIODOS.length - 1, modo: w ? '3D' : '2D', webgl: w, avance: 1, vista: 'Girada|0', reloj: null };
@@ -1042,6 +1108,7 @@ var Evolucion = (function () {
   function mostrar(id) {
     ['pLogin', 'pClave', 'pElegir', 'pFicha', 'pIngreso', 'pEval', 'pHoy', 'pProgreso', 'pEvolucion', 'pGrafico', 'pNutricion', 'pNutEntr'].forEach(function (x) { $(x).hidden = (x !== id); });
     if (id !== 'pEvolucion') Evolucion.cerrar();
+    if (id !== 'pGrafico') Evolucion.soltar3D();
     // Barra de abajo: el entrenador la ve siempre; el deportista, dentro de su planilla individual.
     var ent = !!estado.datos && estado.datos.rol === 'entrenador', ind = !!estado.planilla && estado.planilla.tipo === 'Individual';
     var conBarra = ent ? id !== 'pLogin' && id !== 'pClave' : ind && ['pFicha', 'pIngreso', 'pHoy', 'pEval', 'pProgreso', 'pEvolucion', 'pGrafico', 'pNutricion', 'pNutEntr'].indexOf(id) >= 0;
@@ -2656,10 +2723,12 @@ var Evolucion = (function () {
   }
 
   /** El grafico grande se pide al servidor solo al abrirlo (y al cambiar de periodo). */
-  var grafPide = 0;
+  var grafPide = 0, graf3D = false;
   function abrirGrafico(id, ventana) {
     var mio = ++grafPide, nv = navN;
     mostrar('pGrafico');
+    if (ventana === null) graf3D = false;   // cada tarjeta abre en 2D; al cambiar de período se mantiene
+    Evolucion.soltar3D(); $('grafModo').hidden = true;
     vaciar($('grafLienzo')); $('grafNumero').hidden = true; $('grafLeyenda').textContent = 'Cargando...'; $('grafBase').textContent = '';
     conCarga('Cargando el gráfico…', llamar('portalProgresoGrafico', estado.token, estado.ref, id, ventana)).then(function (r) {
       if (mio !== grafPide || nv !== navN) return;
@@ -2676,7 +2745,8 @@ var Evolucion = (function () {
       b.addEventListener('click', function () { abrirGrafico(d.id, o.clave); });
       per.appendChild(b);
     });
-    var lienzo = $('grafLienzo'); vaciar(lienzo);
+    var lienzo = $('grafLienzo'); Evolucion.soltar3D(); vaciar(lienzo);
+    var modo = $('grafModo'); vaciar(modo); modo.hidden = true;
     var W = 340, H = 220, ml = 40, mr = 10, mt = 10, mb = 34;
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': d.titulo });
     var todos = []; d.series.forEach(function (se) { se.pts.forEach(function (p) { todos.push(p); }); });
@@ -2726,11 +2796,21 @@ var Evolucion = (function () {
         });
       });
     }
-    lienzo.appendChild(svg);
+    // 2D / 3D: solo el entrenador y solo si el aparato puede con el 3D.
+    var en3D = false;
+    if (estado.datos.rol === 'entrenador' && Evolucion.puede3D()) {
+      en3D = graf3D; modo.hidden = false;
+      [['2D', false], ['3D', true]].forEach(function (o) {
+        var b = h('button', { type: 'button', texto: o[0], 'aria-pressed': o[1] === en3D ? 'true' : 'false' });
+        b.addEventListener('click', function () { if (graf3D !== o[1]) { graf3D = o[1]; pintarGrafico(d); } });
+        modo.appendChild(b);
+      });
+    }
+    if (en3D) Evolucion.grafico3D(lienzo, d); else lienzo.appendChild(svg);
     var ley = [];
     if (d.tipo === 'doble') ley.push('Azul: CTL (forma). Naranja: ATL (cansancio reciente).');
     if (d.banda) ley.push(d.banda.texto + ': ' + numTxt(d.banda.min) + ' a ' + numTxt(d.banda.max) + ' ' + (d.unidad || '') + '.');
-    if (d.tipo === 'barras') ley.push('Barras: sesiones hechas. Línea punteada: sesiones planificadas.');
+    if (d.tipo === 'barras') ley.push(en3D ? 'Azul: sesiones hechas. Gris: sesiones planificadas.' : 'Barras: sesiones hechas. Línea punteada: sesiones planificadas.');
     if (marcaVis) { var fm = d.marca.x.split('-'); ley.push('Línea vertical punteada (' + (+fm[2]) + '-' + (+fm[1]) + '-' + fm[0].slice(2) + '): ' + d.marca.texto + '.'); }
     if (todos.some(function (p) { return p.e; })) ley.push('★ = mejora real (supera el error de medición del test).');
     var primero = d.series[0].pts[0], ultimo = d.series[0].pts[d.series[0].pts.length - 1];
