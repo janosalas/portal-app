@@ -41,6 +41,10 @@
   body::before { content: ''; position: fixed; inset: 0; z-index: -1; background: var(--degradado); }
   .barra { position: sticky; top: 0; z-index: 20; display: grid; grid-template-columns: 1fr 36px 1fr; gap: 10px; align-items: center; height: 56px; padding: 0 16px; background: #1f3a5a; border-bottom: 1px solid var(--borde); }
   .logoBarra { width: 36px; height: 36px; display: block; }
+  .btnSalir { justify-self: end; width: 40px; height: 40px; padding: 0; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(255, 255, 255, .18); border-radius: 50%; background: rgba(74, 120, 180, .20); color: var(--texto); cursor: pointer; }
+  .btnSalir svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .salirAbajo { display: block; margin: 16px auto; padding: 10px 24px; border: 1px solid var(--borde); border-radius: 999px; background: none; color: var(--texto); font: inherit; cursor: pointer; }
+  .btnSalir[hidden], .salirAbajo[hidden] { display: none; }
   .lineaSitio { border-top: 1px solid var(--borde); }   /* separa la barra de Google Sites del portal */
   .marca { font-weight: 700; white-space: nowrap; }
   .contenedor { max-width: 640px; margin: 0 auto; padding: 16px; }
@@ -414,6 +418,7 @@
   <header class="barra">
     <div class="marca">Strong &amp; Fit</div>
     <svg class="logoBarra" viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="236" fill="#10233a" stroke="#4d9bea" stroke-width="26"/><g fill="#fff" transform="translate(256 256) scale(1.2) translate(-256 -256)"><rect x="112" y="226" width="26" height="60" rx="10"/><rect x="144" y="176" width="46" height="160" rx="14"/><rect x="322" y="176" width="46" height="160" rx="14"/><rect x="374" y="226" width="26" height="60" rx="10"/><rect x="186" y="240" width="140" height="32"/></g></svg>
+    <button id="btnSalir" class="btnSalir" type="button" title="Cerrar sesión" aria-label="Cerrar sesión" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 8l4 4-4 4M19 12H9"/></svg></button>
   </header>
 
   <main class="contenedor">
@@ -686,6 +691,7 @@
         <div id="progresoDatos"></div>
       </div>
     </section>
+    
   </main>
 
   <!-- Barra de abajo: Inicio · Sesión · Progreso y, al entrenador, Deportistas. Mismo ancho siempre (Estilos.html) -->
@@ -1040,6 +1046,7 @@ var Evolucion = (function () {
     var ent = !!estado.datos && estado.datos.rol === 'entrenador', ind = !!estado.planilla && estado.planilla.tipo === 'Individual';
     var conBarra = ent ? id !== 'pLogin' && id !== 'pClave' : ind && ['pFicha', 'pIngreso', 'pHoy', 'pEval', 'pProgreso', 'pEvolucion', 'pGrafico', 'pNutricion', 'pNutEntr'].indexOf(id) >= 0;
     $('barraAbajo').hidden = !conBarra;
+    $('btnSalir').hidden = !estado.token || id === 'pLogin';
     $('chatBtn').hidden = !estado.datos || !estado.datos.planillas.length || id === 'pLogin' || id === 'pClave';
     document.body.classList.toggle('conBarra', conBarra);
     var act = { pFicha: 'navInicio', pIngreso: 'navInicio', pEval: 'navInicio', pElegir: 'navDep', pHoy: 'navSesion', pProgreso: 'navProg', pEvolucion: 'navProg', pGrafico: 'navProg', pNutricion: 'navNut', pNutEntr: 'navNut' }[id];
@@ -1068,6 +1075,12 @@ var Evolucion = (function () {
     $('clave').value = ''; vaciar($('accResultado')); $('accResultado').hidden = true;
     pasoLogin('formMenu'); mostrar('pLogin');
   }
+
+  // Cerrar sesión: sin pregunta (decisión del 2026-12-22). El servidor borra la llave; sin conexión se cierra igual en el teléfono.
+  $('btnSalir').addEventListener('click', function () {
+    llamar('portalSalir', estado.token).catch(function () {});
+    cerrarLocal(); aviso('');
+  });
 
   /* ---------- entrar ---------- */
   var entrando = false;   // el iPhone a veces envía dos veces al rellenar la contraseña: el segundo envío se ignora
