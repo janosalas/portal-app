@@ -220,6 +220,12 @@
   .serie .nserie.hecha { background: var(--luz), var(--acento); color: var(--acento-texto); }
   .serie .nserie:disabled { cursor: default; opacity: .6; }
   .ocultoExtra .serie .extra { display: none; }
+  /* «Más datos» abierto: casillas en filas de 3, para que no se corten (2026-12-22) */
+  .series:not(.ocultoExtra) .serie { display: grid; grid-template-columns: 38px repeat(3, minmax(0, 1fr)) 40px; gap: 6px; align-items: end; margin-bottom: 16px; }
+  .series:not(.ocultoExtra) .serie .nserie { grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0; }
+  .series:not(.ocultoExtra) .serie .casilla.cam { grid-column: 5; grid-row: 1 / span 2; align-self: center; }
+  .series:not(.ocultoExtra) .serie .casilla.ancha { grid-column: span 2; }
+  .series:not(.ocultoExtra) .serie .detalle { grid-column: 2 / -1; }
   .serie .casilla { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 2px; }
   .serie .casilla.ancha { flex: 2 1 0; }
   .serie .casilla .tiempo { flex: none; }
