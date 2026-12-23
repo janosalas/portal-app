@@ -89,11 +89,12 @@
   /* «Deportistas»: fila con ⇄ (cambiar de grupo) */
   .fDep { display: flex; align-items: center; gap: 8px; } .lista .fDep button:first-child { flex: 1; min-width: 0; }
   .lista li .fDep button.cambiar { flex: 0 0 38px; width: 38px; height: 38px; padding: 0; margin: 0 0 8px; text-align: center; border-radius: 50%; }
-  .cambiar.abierto { visibility: hidden; }
+  .abierto { visibility: hidden; }
   .descPanel.menuDe { inset: 0; display: block; }
   .descCaja.menuCaja { position: absolute; width: calc(100% - 32px); max-width: 400px; padding: 14px; text-align: left; background: rgba(20, 40, 66, .90); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), 0 14px 36px rgba(0, 0, 0, .5); }
   .menuCaja > strong { padding: 0 40px 0 4px; line-height: 1.3; min-height: 32px; }
   .menuGrupos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px; text-align: left; color: var(--texto); background: none; border: 0; border-top: 1px solid var(--borde); }
+  .menuGrupos small { display: block; color: var(--suave); } .horaExtra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 4px 10px; } .horaExtra input { width: 130px; }
   .menuGrupos .redondo, .menuGrupos .redondo img { width: 38px; height: 38px; } .menuGrupos .redondo .ico { width: 24px; height: 24px; }
   .aviso { padding: 12px; border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--borde); }
   .aviso.error { border-color: var(--error); color: var(--error); }
@@ -1051,7 +1052,7 @@ var Evolucion = (function () {
   function llamar(fn) {
     var args = Array.prototype.slice.call(arguments, 1);
     // Al guardar algo, lo precargado de esa planilla deja de valer (antes y después, por si se estaba leyendo).
-    var olvida = /^portal(Guardar|Finalizar|Elegir)/.test(fn) ? function () { olvidarSecciones(args[1]); } : function () {};
+    var olvida = /^portal(Guardar|Finalizar|Elegir|Agregar|Quitar)/.test(fn) ? function () { olvidarSecciones(args[1]); } : function () {};
     olvida();
     return new Promise(function (ok, mal) {
       fetch(URL_API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ fn: fn, args: args }) })
@@ -3140,6 +3141,47 @@ var Evolucion = (function () {
     return t === 'carga' || t === 'descarga' ? 'Semana de ' + t : 'Sesión';
   }
 
+  /* ---------- agregar o quitar una sesión (solo entrenador, PortalAgregar.gs) ---------- */
+  function cambiarPlan(fn, args, mensaje) {
+    var ref = estado.ref;
+    conCarga('Guardando…', llamar.apply(null, [fn, estado.token, ref].concat(args))).then(function (r) {
+      if (!revisar(r)) return;
+      Object.keys(cacheDia).forEach(function (k) { if (k.split('|')[0] === ref) delete cacheDia[k]; });   // cambia también la fila de la semana
+      estado.mensajeLuego = mensaje; cargarDia(true);
+    }, function () { aviso('Sin respuesta. Actualiza el día antes de intentar de nuevo.', 'error'); });
+  }
+  function pintarExtra(d, cont) {
+    var x = d.extra; if (!x || estado.datos.rol !== 'entrenador') return;
+    if (x.motivo) cont.appendChild(h('p', { clase: 'suave', texto: x.motivo }));
+    if (x.puede) {
+      var b = h('button', { clase: 'primario segundo', type: 'button', texto: '+ Agregar sesión', 'aria-haspopup': 'dialog' });
+      b.addEventListener('click', function () {
+        var hora = h('input', { type: 'time', 'aria-label': 'Hora (opcional)' }), lista = h('div', { clase: 'menuGrupos', texto: 'Cargando plantillas…' });
+        var cerrar = desplegar(b, 'Agregar sesión', h('div', {}, [h('label', { clase: 'horaExtra' }, [h('span', { texto: 'Hora (opcional)' }), hora]), lista]), 460);
+        llamar('portalPlantillasLista', estado.token, estado.ref).then(function (r) {
+          vaciar(lista); if (!revisar(r)) { cerrar(); return; }
+          r.lista.forEach(function (p) {
+            var det = [p.l ? p.l + (p.l === 1 ? ' ejercicio' : ' ejercicios') : 'Sin ejercicios escritos', p.d ? p.d + ' min' : ''].filter(String).join(' · ');
+            var o = h('button', { type: 'button' }, [h('span', {}, [document.createTextNode(p.n), h('small', { texto: det })])]);
+            o.addEventListener('click', function () { cerrar(); cambiarPlan('portalAgregarSesion', [d.fecha, p.c, hora.value || ''], 'Sesión agregada: ' + p.n + '.'); });
+            lista.appendChild(o);
+          });
+          if (!r.lista.length) lista.textContent = 'Esta planilla no tiene plantillas.';
+        }, function () { lista.textContent = 'Sin conexión. Cierra e intenta de nuevo.'; });
+      });
+      cont.appendChild(b);
+    }
+    var anotado = d.sesiones.some(function (s) { return s.ejercicios.some(function (e) { return e.hechas && e.hechas.length; }); });
+    if (x.quitar && !anotado) {
+      var q = h('button', { clase: 'enlace', type: 'button', texto: 'Quitar sesión agregada' });
+      q.addEventListener('click', function () {
+        if (!q.dataset.seguro) { q.dataset.seguro = '1'; q.textContent = '¿Quitar? Toca otra vez'; return; }
+        cambiarPlan('portalQuitarSesion', [d.fecha], 'Sesión quitada.');
+      });
+      cont.appendChild(q);
+    }
+  }
+
   function pintarDia(d) {
     $('fechaTxt').textContent = fechaCorta(d.fecha);
     pintarSemana(d.semanaDias, d.fecha);
@@ -3225,6 +3267,7 @@ var Evolucion = (function () {
       }
       cont.appendChild(caja);
     });
+    pintarExtra(d, cont);
     // Wellness: si ya estaba enviado, se muestra lo enviado. Si no, se conserva lo que la persona ya marco mientras cargaba.
     var yaEnviado = !!(d.wellness && d.wellness.existe);
     if (yaEnviado) {
