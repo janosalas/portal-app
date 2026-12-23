@@ -308,6 +308,22 @@
   .ejercicio .cabeza { display: flex; gap: 10px; align-items: flex-start; }
   .circulo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--suave); }
   .circulo.listo { background: var(--luz), var(--acento); border: 1px solid rgba(255, 255, 255, .22); box-shadow: var(--canto); color: var(--acento-texto); }
+  /* Sesión bloqueada, reloj, encuesta y medidor de salto (2026-12-23) */
+  .porComenzar { margin-top: 14px; padding: 12px; border: 1px dashed var(--borde); border-radius: 14px; opacity: .55; filter: grayscale(1); }
+  .porComenzar .filaEj { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+  .relojSesion { text-align: center; font-size: 24px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 4px 0 12px; }
+  .encuestaDia > div { margin: 4px 0; }
+  .cierre .escala.once { grid-template-columns: repeat(6, 1fr); } .cierre .escala { margin-top: 8px; } .cierre .escala button { min-height: 44px; padding: 8px 0; }
+  .filaHora { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; } .cuadros { display: flex; align-items: center; gap: 4px; font-weight: 700; }
+  .cuadros input { width: 50px; min-height: 48px; padding: 6px 2px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; } .duraTxt { text-align: right; }
+  .cuales label { display: flex; align-items: center; gap: 10px; min-height: 44px; } .cuales input { width: 22px; height: 22px; flex: none; }
+  .descCaja .cierre strong { padding: 0; } .descCaja .cierre button.primario { opacity: 1; }
+  .salto { position: fixed; inset: 0; z-index: 120; box-sizing: border-box; overflow-y: auto; padding: 12px 14px 28px; background: #000; color: var(--texto); }
+  .salto .arriba { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .salto .arriba button { width: 44px; height: 44px; padding: 0; }
+  .salto video { display: block; width: 100%; height: 50vh; object-fit: contain; background: #0a0f16; border-radius: 12px; } .salto input[type=range] { width: 100%; min-height: 44px; }
+  .salto .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .salto .marcas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .salto .pasos button, .salto .marcas button { min-height: 48px; color: var(--texto); }
+  .salto button { background: var(--cristal); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; box-shadow: var(--canto); }
+  .salto .marcas button.puesta { border: 2px solid var(--ok); } .salto .altura { text-align: center; font-size: 34px; font-weight: 700; margin-top: 12px; }
   .serie input { min-height: 44px; font-size: 18px; padding: 8px 2px; }
   button.verde { color: #fff; padding: 16px; min-height: 56px; font-size: 18px; }
   .listo { text-align: center; font-size: 20px; font-weight: 700; color: var(--ok); border-color: var(--ok); }
@@ -1990,7 +2006,8 @@ var Evolucion = (function () {
     $('pHoy').classList.toggle('descanso', !!estado.descanso); $('wellnessOpcional').hidden = !estado.descanso;
     $('bloqueoSesion').hidden = !trancado;
     $('sesiones').hidden = trancado;
-    $('cardFinalizar').hidden = trancado || estado.descanso || soloMirar() || futuro();
+    $('cardFinalizar').hidden = trancado || estado.descanso || estado.porComenzar || soloMirar() || futuro();
+    $('btnFinalizar').textContent = estado.inicio && estado.inicio.f && estado.datos.rol !== 'entrenador' ? 'Corregir respuestas' : 'Finalizar sesión';
     // «Listo por hoy ✓»: hoy, con el wellness enviado y la sesion finalizada.
     $('listoHoy').hidden = !(estado.fecha === estado.datos.hoy && estado.wellnessListo && estado.finalizadoDia);
     descPintar();
@@ -2003,7 +2020,7 @@ var Evolucion = (function () {
     $('fechaTxt').textContent = fechaCorta(fecha);
     $('fechaElegir').value = fecha;
     $('finalizarEstado').textContent = '';
-    estado.finalizadoDia = false; estado.descanso = false;
+    estado.finalizadoDia = false; estado.descanso = false; estado.porComenzar = false; estado.inicio = null;
     // Un día adelantado hace más de 30 min se lee de nuevo: el entrenador pudo cambiar el plan.
     if (cacheDia[k] && fecha !== estado.datos.hoy && Date.now() - (cacheDia[k].leido || 0) > 1800000) delete cacheDia[k];
     if (cacheDia[k]) { pintarDia(cacheDia[k]); cargarVecinos(ref, fecha); return; }
@@ -2364,14 +2381,23 @@ var Evolucion = (function () {
       marcar();
       if (bloqueado) linea.appendChild(h('span', { clase: 'detalle', texto: 'anotada por tu entrenador' }));
       else if (!soloMirar() && !futuro()) {   // cámara de la serie: la foto va al chat con la etiqueta «Día · Ejercicio · serie n»
-        var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Enviar foto o video al chat', 'aria-label': 'Enviar foto o video de la serie ' + n });
+        var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Medir o enviar al chat', 'aria-label': 'Cámara de la serie ' + n, 'aria-haspopup': 'dialog' });
         bC.appendChild(iconoCamara());
         bC.addEventListener('click', function () {
-          elegirFoto(function (file) {
-            chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
-            bC.disabled = true;
-            enviarFoto(estado.ref, file, chatEtiqueta()).then(function (ok) { bC.disabled = false; bC.classList.toggle('ok', ok); });
+          var cerrar, l = h('div', { clase: 'menuGrupos' }), op = function (t, det, f) {
+            var b = h('button', { type: 'button' }, [h('span', { texto: t }, [h('small', { texto: det })])]);
+            b.addEventListener('click', function () { cerrar(); f(); }); l.appendChild(b);
+          };
+          op('Medir salto', 'Con un video en cámara lenta', function () { elegirFoto(medirSalto, 'video/*'); });
+          op('Enviar al chat', 'Foto o video de esta serie', function () {
+            elegirFoto(function (file) {
+              chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
+              bC.disabled = true;
+              enviarFoto(estado.ref, file, chatEtiqueta()).then(function (ok) { bC.disabled = false; bC.classList.toggle('ok', ok); });
+            });
           });
+          if (esEntr) op('Probar cámara y flash', 'Prueba de este celular', probarCamara);
+          cerrar = desplegar(bC, 'Cámara', l);
         });
         linea.appendChild(conRotulo(bC, '\u00a0', false, false)); linea.lastChild.classList.add('cam');
       }
@@ -3213,7 +3239,14 @@ var Evolucion = (function () {
       }
       cont.appendChild(res);
     }
-    estado.finalizadoDia = sesiones.length > 0 && sesiones.every(function (s) { return /^(s[ií]|true)$/i.test(String(s.hecha)); });
+    estado.finalizadoDia = sesiones.length > 0 && sesiones.every(function (s) { return /^(s[ií]|true)$/i.test(String(s.hecha)); }) || !!(d.inicio && d.inicio.f);
+    // Hoy, el deportista ve la sesión en gris hasta tocar «Comenzar sesión» (con series ya anotadas o finalizada, no se bloquea).
+    estado.inicio = d.inicio || null; estado.ejercicios = [];
+    sesiones.forEach(function (s) { s.ejercicios.forEach(function (e) { var n = dato(e.cambio || e.ejercicio); if (estado.ejercicios.indexOf(n) < 0) estado.ejercicios.push(n); }); });
+    estado.porComenzar = sesiones.length > 0 && d.fecha === hoy && estado.datos.rol !== 'entrenador' && !d.inicio && !estado.finalizadoDia &&
+      !sesiones.some(function (s) { return s.ejercicios.some(function (e) { return (e.hechas || []).length > 0; }); });
+    if (estado.porComenzar) { [avance.txt, avance.relleno && avance.relleno.parentNode].forEach(function (x) { if (x) x.hidden = true; }); pintarPorComenzar(d, cont); sesiones = []; }
+    else if (sesiones.length && !futuro()) { pintarReloj(cont); pintarEncuesta(d, cont); }
     sesiones.forEach(function (s) {
       var caja = h('div', { clase: 'sesion' });
       var tit = /^(carga|recuperaci[oó]n)$/i.test(dato(s.familia).trim()) ? [] : [h('span', { clase: 'etiqueta', texto: dato(s.familia) })];   // ya se dicen en el título y en el nombre
@@ -3508,11 +3541,147 @@ var Evolucion = (function () {
     }, function () { aviso('Sin conexión. Revisa si la ficha quedó enviada antes de repetirla.', 'error'); window.scrollTo(0, 0); });
   });
 
+  /* ---------- comenzar, reloj y encuesta (2026-12-23) ---------- */
+  function pintarPorComenzar(d, cont) {
+    var b = h('button', { clase: 'primario verde', type: 'button', texto: 'Comenzar sesión' });
+    b.addEventListener('click', function () {
+      var ref = estado.ref;
+      conCarga('Comenzando…', llamar('portalComenzarSesion', estado.token, ref, d.fecha)).then(function (r) {
+        if (!revisar(r)) return;
+        d.inicio = r.inicio;
+        if (estado.ref === ref && estado.fecha === d.fecha) pintarDia(d);
+      }, function () { aviso('Sin conexión. Para comenzar necesitas internet.', 'error'); });
+    });
+    cont.appendChild(b);
+    var caja = h('div', { clase: 'porComenzar', 'aria-label': 'Sesión bloqueada hasta comenzar' }, [h('div', { clase: 'detalle', texto: '🔒 Toca «Comenzar sesión» para ver las series, cargas y videos.' })]);
+    estado.ejercicios.forEach(function (n, i) { caja.appendChild(h('div', { clase: 'filaEj' }, [h('span', { clase: 'circulo', texto: String(i + 1), 'aria-hidden': 'true' }), h('span', { texto: n })])); });
+    cont.appendChild(caja);
+  }
+  function pintarReloj(cont) {
+    if (!estado.inicio || !estado.inicio.t || estado.inicio.f) return;
+    cont.appendChild(h('div', { clase: 'relojSesion', id: 'relojSesion', role: 'timer', 'aria-label': 'Tiempo de sesión' })); relojPintar();
+  }
+  function relojPintar() {
+    var x = $('relojSesion'); if (!x) return;
+    if (!estado.inicio || !estado.inicio.t || estado.inicio.f) { x.parentNode.removeChild(x); return; }
+    var s = Math.max(0, Math.floor((Date.now() - estado.inicio.t) / 1000)), dos = function (n) { return ('0' + n).slice(-2); };
+    x.textContent = '⏱ ' + (s >= 3600 ? Math.floor(s / 3600) + ':' : '') + dos(Math.floor(s / 60) % 60) + ':' + dos(s % 60);
+  }
+  setInterval(relojPintar, 1000);
+  /** Hora 00:00:00 en tres cuadros donde se escriben los números. leer(): 'HH:MM:SS', '' si está vacía, null si no vale. */
+  function cuadrosHora(rotulo, inicial, alCambiar) {
+    var ini = inicial ? inicial.split(':') : ['', '', ''], topes = [23, 59, 59];
+    var xs = ['horas', 'minutos', 'segundos'].map(function (n, i) {
+      var x = h('input', { type: 'text', inputmode: 'numeric', maxlength: '2', placeholder: '00', autocomplete: 'off', 'aria-label': rotulo + ': ' + n }); x.value = ini[i];
+      x.addEventListener('focus', function () { x.select(); });
+      x.addEventListener('input', function () { x.value = x.value.replace(/\D/g, ''); if (x.value.length === 2 && i < 2) xs[i + 1].focus(); alCambiar(); });
+      x.addEventListener('blur', function () { if (x.value.length === 1) { x.value = '0' + x.value; alCambiar(); } });
+      return x;
+    });
+    var dosp = function () { return h('span', { texto: ':' }); };
+    return { nodo: h('div', { clase: 'filaHora' }, [h('span', { texto: rotulo }), h('div', { clase: 'cuadros', role: 'group', 'aria-label': rotulo }, [xs[0], dosp(), xs[1], dosp(), xs[2]])]),
+      leer: function () {
+        if (xs.every(function (x) { return !x.value; })) return '';
+        if (!xs[0].value || !xs[1].value || xs.some(function (x, i) { return +x.value > topes[i]; })) return null;
+        return xs.map(function (x) { return ('0' + x.value).slice(-2); }).join(':');
+      } };
+  }
+  function horaDe(ms) { var d = new Date(ms); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return ('0' + n).slice(-2); }).join(':'); }
+  /** Segundos entre dos horas; si el término es menor, pasó la medianoche. */
+  function segEntre(a, b) { var s = function (t) { var x = t.split(':'); return x[0] * 3600 + x[1] * 60 + +x[2]; }; return (s(b) - s(a) + 86400) % 86400; }
+  /** Lo respondido: el entrenador lo ve en el día; el deportista lo recupera para corregirlo. Llega después, sin hacer esperar al día. */
+  function pintarEncuesta(d, cont) {
+    var esEntr = estado.datos.rol === 'entrenador';
+    if (!esEntr && !(d.inicio && d.inicio.f)) return;
+    var caja = h('div', { clase: 'detalle encuestaDia' }); cont.appendChild(caja);
+    var poner = function () {
+      var q = d.encuesta, uno = function (n) { return String(Math.round(n * 10) / 10).replace('.', ','); }, t = [], l = [];
+      if (!esEntr || !q) return;
+      var sat = [q.gusto, q.disfrute, q.bien].filter(function (x) { return x !== ''; });
+      if (q.ini && q.fin) t.push(q.ini + ' a ' + q.fin); if (q.min !== '') t.push(q.min + ' min'); if (q.rpe !== '') t.push('Esfuerzo ' + q.rpe + ' de 10');
+      if (sat.length) t.push('Satisfacción ' + uno(sat.reduce(function (a, b) { return a + b; }, 0) / sat.length) + ' de 5');
+      if (q.dificultad !== '') t.push('Dificultad ' + q.dificultad + ' de 5');
+      if (t.length) l.push(t.join(' · ')); if (q.noGusto) l.push('No le gustó: ' + q.noGusto); if (q.dificiles) l.push('Le costó: ' + q.dificiles);
+      vaciar(caja); l.forEach(function (x) { caja.appendChild(h('div', { texto: x })); });
+    };
+    if (d.encuesta !== undefined) { poner(); return; }
+    llamar('portalEncuestaDia', estado.token, estado.ref, d.fecha).then(function (r) { if (r && r.ok) { d.encuesta = r.encuesta; poner(); } }, function () {});
+  }
+  var ENCUESTA = [['gusto', '¿Cuánto te gustaron los ejercicios de hoy?', 'Nada', 'Mucho'], ['disfrute', '¿Cuánto disfrutaste la sesión?', 'Nada', 'Mucho'],
+    ['dificultad', '¿Qué tan difíciles de hacer bien te parecieron los ejercicios?', 'Muy fáciles', 'Muy difíciles'], ['bien', '¿Qué tan bien te sentiste al hacerlos?', 'Muy mal', 'Muy bien']];
+  /** Menú de cierre: minutos, esfuerzo y encuesta. alEnviar(respuestas). */
+  function menuCierre(previa, alEnviar) {
+    var q = previa || {}, corrige = !!(estado.inicio && estado.inicio.f), r = { noGusto: q.noGusto ? q.noGusto.split(' · ') : [], dificiles: q.dificiles ? q.dificiles.split(' · ') : [] };
+    var c = h('div', { clase: 'cierre' }), cerrar;
+    function escala(clave, desde, hasta, rotulo, izq, der, alCambiar) {
+      r[clave] = q[clave] === undefined ? '' : q[clave];
+      var g = h('div', { clase: 'escala' + (hasta === 10 ? ' once' : ''), role: 'group', 'aria-label': rotulo });
+      for (var n = desde; n <= hasta; n++) (function (n) {
+        var b = h('button', { type: 'button', texto: String(n), 'aria-pressed': r[clave] === n ? 'true' : 'false' });
+        b.addEventListener('click', function () {
+          r[clave] = r[clave] === n ? '' : n;   // otro toque la deja sin responder
+          Array.prototype.forEach.call(g.children, function (x) { x.setAttribute('aria-pressed', x === b && r[clave] === n ? 'true' : 'false'); });
+          if (alCambiar) alCambiar();
+        });
+        g.appendChild(b);
+      })(n);
+      c.appendChild(h('div', { clase: 'pregunta' }, [h('strong', { texto: rotulo }), g, h('div', { clase: 'escalaPie' }, [h('span', { texto: desde + ' · ' + izq }), h('span', { texto: hasta + ' · ' + der })])]));
+    }
+    function cuales(clave, visible) {
+      var caja = h('div', { clase: 'cuales' }, [h('div', { clase: 'suave', texto: '¿Cuál ejercicio? (opcional)' })]);
+      estado.ejercicios.forEach(function (n) {
+        var x = h('input', { type: 'checkbox' }); x.checked = r[clave].indexOf(n) >= 0;
+        x.addEventListener('change', function () { r[clave] = r[clave].filter(function (y) { return y !== n; }); if (x.checked) r[clave].push(n); });
+        caja.appendChild(h('label', {}, [x, h('span', { texto: n })]));
+      });
+      c.appendChild(caja);
+      return function () { caja.hidden = !visible() || !estado.ejercicios.length; };
+    }
+    // Pasadas 4 horas, lo más probable es que olvidara finalizar: el término lo escribe la persona.
+    var t0 = estado.inicio && estado.inicio.t, tarde = !!t0 && Date.now() - t0 > 14400000, dura = h('div', { clase: 'suave duraTxt', role: 'status' });
+    var durar = function () {
+      var a = hI.leer(), b = hF.leer(), s = a && b ? segEntre(a, b) : 0;
+      dura.textContent = s ? 'Duración: ' + [Math.floor(s / 3600), Math.floor(s / 60) % 60, s % 60].map(function (n) { return ('0' + n).slice(-2); }).join(':') : (previa ? 'Escribe las dos horas.' : tarde ? 'Pasaron más de 4 horas. Escribe a qué hora terminaste.' : 'Escribe a qué hora comenzaste y terminaste.');
+    };
+    var hI = cuadrosHora('Hora de comienzo', previa ? q.ini : t0 ? horaDe(t0) : '', durar), hF = cuadrosHora('Hora de término', previa ? q.fin : tarde ? '' : horaDe(Date.now()), durar);
+    [hI.nodo, hF.nodo, dura].forEach(function (x) { c.appendChild(x); }); durar();
+    escala('rpe', 0, 10, '¿Qué tan dura fue la sesión completa?', 'nada', 'máximo');
+    ENCUESTA.forEach(function (p) {
+      var ver = null;
+      escala(p[0], 1, 5, p[1], p[2], p[3], function () { if (ver) ver(); });
+      if (p[0] === 'gusto') ver = cuales('noGusto', function () { return r.gusto !== '' && r.gusto <= 2; });
+      if (p[0] === 'dificultad') ver = cuales('dificiles', function () { return r.dificultad !== '' && r.dificultad >= 4; });
+      if (ver) ver();
+    });
+    var mal = h('div', { clase: 'suave', role: 'alert' }), b = h('button', { clase: 'primario verde', type: 'button', texto: corrige ? 'Guardar respuestas' : 'Finalizar sesión' });
+    b.addEventListener('click', function () {
+      var a = hI.leer(), f = hF.leer(), s = a && f ? segEntre(a, f) : 0;
+      // Sin hora de comienzo (no hubo reloj) se puede finalizar igual: no se guarda duración.
+      if (a === '' && !previa) f = '';
+      if (a === null || f === null || !a !== !f) { mal.textContent = 'Completa las dos horas (00:00:00) o deja las dos vacías.'; return; }
+      if (a && (!s || s > 36000)) { mal.textContent = 'Revisa las horas: la sesión no puede durar más de 10 horas.'; return; }
+      r.ini = a; r.fin = f; cerrar(); alEnviar(r);
+    });
+    c.appendChild(mal); c.appendChild(b);
+    cerrar = desplegar($('btnFinalizar'), corrige ? 'Corregir respuestas' : '¿Cómo estuvo la sesión?', c);
+  }
+
   /* ---------- finalizar sesion ---------- */
   $('btnFinalizar').addEventListener('click', function () {
     // Ejercicio cambiado sin explicación: no finaliza y baja al primero que falte (el de más arriba).
     var falta = cambiosPend.filter(function (x) { return !x.ta.value.trim(); })[0];
     if (falta) { falta.ta.classList.add('falta'); aviso('Explica el cambio de ejercicio.', 'error'); falta.ta.scrollIntoView({ block: 'center' }); falta.ta.focus(); return; }
+    if (estado.datos.rol === 'entrenador') { finalizar(null); return; }
+    var ref = estado.ref, fecha = estado.fecha, d = cacheDia[ref + '|' + fecha];
+    if (!estado.inicio || !estado.inicio.f || (d && d.encuesta !== undefined)) { menuCierre(d && d.encuesta, finalizar); return; }
+    // Ya finalizó: sin lo respondido antes, guardar lo dejaría en blanco.
+    conCarga('Cargando tus respuestas…', llamar('portalEncuestaDia', estado.token, ref, fecha)).then(function (r) {
+      if (!revisar(r) || estado.ref !== ref || estado.fecha !== fecha) return;
+      if (d) d.encuesta = r.encuesta;
+      menuCierre(r.encuesta, finalizar);
+    }, function () { aviso('Sin conexión. Intenta de nuevo.', 'error'); });
+  });
+  function finalizar(cierre) {
     // Primero sube las series sin guardar del dia; si no se pudieron guardar, no finaliza (lo anotado queda en el borrador).
     var ref = estado.ref, fecha = estado.fecha, bk = borrClave(), a = armarEnvio(avance.filas);
     var antes = subirComentarios().then(function () {
@@ -3521,18 +3690,21 @@ var Evolucion = (function () {
     conCarga('Finalizando…', antes.then(function (r) {
       if (!r || !r.ok) return r;
       if (!r.nada) trasGuardar(a.usadas, bk);
-      return llamar('portalFinalizarSesion', estado.token, ref, fecha);
+      return llamar('portalFinalizarSesion', estado.token, ref, fecha, cierre);
     })).then(function (r) {
       if (!revisar(r)) return;
       var txt = r.logro === null ? 'Sesión finalizada. Aún no hay series anotadas, así que no hay porcentaje.'
         : 'Sesión finalizada. Logro: ' + Math.round(r.logro * 100) + ' %' + (r.completa ? ' (completa).' : ' (incompleta; se guardó lo que hiciste).');
       $('finalizarEstado').textContent = txt + (r.aviso ? ' ' + r.aviso : '');
-      aviso('Guardado.', 'ok');
-      estado.finalizadoDia = true; actualizarBloqueo();
+      aviso(r.guardada === false ? r.aviso : 'Guardado.', r.guardada === false ? 'error' : 'ok');
+      if (estado.ref === ref && estado.fecha === fecha) {
+        if (fecha === estado.datos.hoy) estado.inicio = { t: estado.inicio ? estado.inicio.t : 0, f: 1 };
+        estado.finalizadoDia = true; actualizarBloqueo(); relojPintar();
+      }
       if (estado.ref === ref) marcarEntrenado(fecha);
-      olvidarDia();   // el dia cambio (hecha, logro): se vuelve a leer al volver a el
+      delete cacheDia[ref + '|' + fecha];   // el dia cambio (hecha, logro): se vuelve a leer al volver a el
     }, function () { aviso('Sin conexión. No se guardó; intenta de nuevo.', 'error'); });
-  });
+  }
 
   /* ---------- chat (paso 3, 2026-12-20): solo texto por ahora ----------
      Pregunta si hay algo nuevo cada 60 s (20 s con el chat abierto) y solo con el portal a la vista. */
@@ -3627,9 +3799,102 @@ var Evolucion = (function () {
       { fill: 'currentColor', 'fill-rule': 'evenodd' });
     return s;
   }
+  /* ---------- medir salto cuadro a cuadro (2026-12-23): el video no sale del celular ---------- */
+  /** Altura (cm) por tiempo de vuelo: h = g t² / 8. cuadros = cuadros en el aire; fps = a cuántos se grabó. */
+  function saltoAltura(cuadros, fps) { var t = cuadros / fps; return 9.80665 * t * t / 8 * 100; }
+  /** Cuadros por segundo del archivo, leídos de la cabecera MP4/MOV (mdhd y stts de la pista de video). Promesa: número, o 0 si no se pudo. */
+  function videoFps(file) {
+    var leer = function (a, b) { return file.slice(a, b).arrayBuffer().then(function (x) { return new DataView(x); }); };
+    var tipo = function (v, p) { return String.fromCharCode(v.getUint8(p), v.getUint8(p + 1), v.getUint8(p + 2), v.getUint8(p + 3)); };
+    var hijos = function (v, a, b) {
+      var l = [];
+      while (a + 8 <= b) { var n = v.getUint32(a), c = 8; if (n === 1) { n = v.getUint32(a + 8) * 4294967296 + v.getUint32(a + 12); c = 16; } if (n === 0) n = b - a; if (n < c) break; l.push({ t: tipo(v, a + 4), a: a + c, b: Math.min(b, a + n) }); a += n; }
+      return l;
+    };
+    var uno = function (v, x, t) { return x && hijos(v, x.a, x.b).filter(function (y) { return y.t === t; })[0]; };
+    var buscar = function (pos) {
+      if (pos + 8 > file.size) return Promise.resolve(0);
+      return leer(pos, Math.min(file.size, pos + 16)).then(function (v) {
+        var n = v.getUint32(0), c = 8;
+        if (n === 1 && v.byteLength >= 16) { n = v.getUint32(8) * 4294967296 + v.getUint32(12); c = 16; }
+        if (n === 0) n = file.size - pos;
+        if (n < c) return 0;
+        if (tipo(v, 4) !== 'moov') return buscar(pos + n);
+        return leer(pos + c, pos + n).then(function (m) {
+          var fps = 0;
+          hijos(m, 0, m.byteLength).forEach(function (tr) {
+            if (fps || tr.t !== 'trak') return;
+            var md = uno(m, tr, 'mdia'), hd = uno(m, md, 'hdlr'), mh = uno(m, md, 'mdhd'), st = uno(m, uno(m, uno(m, md, 'minf'), 'stbl'), 'stts');
+            if (!hd || !mh || !st || tipo(m, hd.a + 8) !== 'vide') return;
+            var esc = m.getUint32(mh.a + (m.getUint8(mh.a) === 1 ? 20 : 12)), nE = m.getUint32(st.a + 4), mas = 0, dur = 0;
+            for (var i = 0; i < nE; i++) { var k = m.getUint32(st.a + 8 + i * 8), d = m.getUint32(st.a + 12 + i * 8); if (k > mas) { mas = k; dur = d; } }   // la duración de cuadro más repetida
+            if (dur) fps = esc / dur;
+          });
+          return fps;
+        });
+      });
+    };
+    return buscar(0).catch(function () { return 0; });
+  }
+  function medirSalto(file) {
+    var url = URL.createObjectURL(file), fpsV = 0, fpsG = 0, k = 0, total = 0, marca = { d: null, a: null };
+    var v = h('video', { playsinline: '', preload: 'auto' }); v.muted = true;
+    var r = h('input', { type: 'range', min: '0', max: '0', step: '1', 'aria-label': 'Cuadro del video' }); r.value = '0';
+    var info = h('div', { clase: 'suave', texto: 'Leyendo el video…' }), alt = h('div', { clase: 'altura', role: 'status' }), det = h('div', { clase: 'suave' });
+    var equis = h('button', { type: 'button', texto: '✕', 'aria-label': 'Cerrar' }), pasos = h('div', { clase: 'pasos' }), fpsSel = h('div', { clase: 'escala' });
+    var bD = h('button', { type: 'button', texto: 'Despegue' }), bA = h('button', { type: 'button', texto: 'Aterrizaje' });
+    var pregunta = h('div', { clase: 'pregunta' }, [h('strong', { texto: '¿A cuántos cuadros por segundo lo grabaste?' }), fpsSel]); pregunta.hidden = true;
+    var caja = h('div', { clase: 'salto', role: 'dialog', 'aria-label': 'Medir salto' }, [h('div', { clase: 'arriba' }, [h('strong', { texto: 'Medir salto' }), equis]), v, r, pasos, h('div', { clase: 'marcas' }, [bD, bA]), alt, det, pregunta, info]);
+    var ir = function (n) { if (!total) return; k = Math.max(0, Math.min(total - 1, n)); r.value = String(k); v.currentTime = (k + 0.5) / fpsV; };
+    var pintar = function () {
+      bD.textContent = marca.d === null ? 'Marcar despegue' : 'Despegue: ' + marca.d; bA.textContent = marca.a === null ? 'Marcar aterrizaje' : 'Aterrizaje: ' + marca.a;
+      bD.classList.toggle('puesta', marca.d !== null); bA.classList.toggle('puesta', marca.a !== null);
+      alt.textContent = ''; det.textContent = 'Despegue: primer cuadro con los pies en el aire. Aterrizaje: primer cuadro en que tocan el suelo.';
+      if (marca.d === null || marca.a === null) return;
+      if (marca.a <= marca.d) { det.textContent = 'El aterrizaje debe ir después del despegue.'; return; }
+      if (!fpsG) { det.textContent = 'Elige a cuántos cuadros por segundo grabaste.'; return; }
+      var n = marca.a - marca.d, cm = saltoAltura(n, fpsG), uno = function (x) { return x.toFixed(1).replace('.', ','); };
+      if (cm < 5 || cm > 80) { alt.textContent = uno(cm) + ' cm'; det.textContent = 'Es un valor raro: revisa las marcas y los cuadros por segundo.'; return; }
+      alt.textContent = uno(cm) + ' cm';
+      det.textContent = 'Vuelo: ' + Math.round(n / fpsG * 1000) + ' ms. Equivocarse en 1 cuadro cambia ' + uno(saltoAltura(n + 1, fpsG) - cm) + ' cm. Todavía no se guarda.';
+    };
+    [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].forEach(function (x) { var b = h('button', { type: 'button', texto: x[1], 'aria-label': x[1] + ' cuadros' }); b.addEventListener('click', function () { v.pause(); ir(k + x[0]); }); pasos.appendChild(b); });
+    [30, 60, 120, 240].forEach(function (f) {
+      var b = h('button', { type: 'button', texto: String(f), 'aria-pressed': 'false' });
+      b.addEventListener('click', function () { fpsG = f; Array.prototype.forEach.call(fpsSel.children, function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); pintar(); });
+      fpsSel.appendChild(b);
+    });
+    r.addEventListener('input', function () { ir(Number(r.value)); });
+    bD.addEventListener('click', function () { marca.d = k; pintar(); }); bA.addEventListener('click', function () { marca.a = k; pintar(); });
+    equis.addEventListener('click', function () { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); if (caja.parentNode) caja.parentNode.removeChild(caja); });
+    var listoV = new Promise(function (ok, mal) { v.addEventListener('loadedmetadata', ok); v.addEventListener('error', mal); });
+    document.body.appendChild(caja); v.src = url; pintar();
+    Promise.all([videoFps(file), listoV]).then(function (x) {
+      var leido = x[0]; fpsV = leido || 30; total = Math.max(1, Math.round(v.duration * fpsV)); r.max = String(total - 1);
+      // 100 o más: el archivo trae la cámara lenta a su velocidad real. Menos: puede venir estirado (240 grabados que se ven a 30), y se pregunta.
+      if (leido >= 100) fpsG = leido; else pregunta.hidden = false;
+      info.textContent = (leido ? 'El video llegó a ' + Math.round(leido) + ' cuadros por segundo' : 'No pude leer los cuadros por segundo de este video (uso 30)') + ' · ' + v.videoWidth + ' × ' + v.videoHeight + ' · ' + total + ' cuadros.';
+      ir(0); pintar();
+    }, function () { info.textContent = 'Este celular no pudo abrir el video.'; });
+  }
+  /** Prueba del entrenador: cuántos cuadros por segundo da la cámara a la página y si enciende el flash (para medir pulso más adelante). */
+  function probarCamara() {
+    var no = function () { aviso('No pude abrir la cámara desde esta página.', 'error'); window.scrollTo(0, 0); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { no(); return; }
+    navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', frameRate: { ideal: 240 } } }).then(function (s) {
+      var t = s.getVideoTracks()[0], cap = t.getCapabilities ? t.getCapabilities() : {}, aj = t.getSettings ? t.getSettings() : {};
+      var fin = function (acepto) {
+        setTimeout(function () {
+          s.getTracks().forEach(function (x) { x.stop(); });
+          aviso('Cámara: ' + Math.round(aj.frameRate || 0) + ' cuadros por segundo (máximo ' + (cap.frameRate && cap.frameRate.max ? Math.round(cap.frameRate.max) : 'no informado') + '). Flash: ' + (acepto ? 'la página lo pidió; ¿se encendió 3 segundos?' : 'no disponible.'), 'ok'); window.scrollTo(0, 0);
+        }, acepto ? 3000 : 0);
+      };
+      t.applyConstraints({ advanced: [{ torch: true }] }).then(function () { fin(true); }, function () { fin(false); });
+    }, no);
+  }
   /** Abre cámara o galería; llama a alElegir(archivo). */
-  function elegirFoto(alElegir) {
-    var i = h('input', { type: 'file', accept: 'image/*,video/*' });
+  function elegirFoto(alElegir, tipos) {
+    var i = h('input', { type: 'file', accept: tipos || 'image/*,video/*' });
     i.style.display = 'none'; document.body.appendChild(i);
     i.addEventListener('change', function () { var f = i.files && i.files[0]; if (i.parentNode) i.parentNode.removeChild(i); if (f) alElegir(f); });
     i.click();
