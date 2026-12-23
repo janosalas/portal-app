@@ -86,8 +86,15 @@
   .redondo .ico { width: 32px; height: 32px; stroke: currentColor; }
   .redondo { background: #fff; overflow: hidden; } .redondo img { width: 52px; height: 52px; }
   .g-ficticio { color: #6a5bc0; } .g-sin { color: #56657a; }
-  .mover { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 1px solid var(--borde); } .mover > span { flex: 1; min-width: 0; }
-  .mover select { max-width: 55%; padding: 10px; font: inherit; color: var(--texto); border: 1px solid var(--borde); border-radius: 8px; }
+  /* «Deportistas»: fila con ⇄ (cambiar de grupo) */
+  .fDep { display: flex; align-items: center; gap: 8px; } .lista .fDep button:first-child { flex: 1; min-width: 0; }
+  .lista li .fDep button.cambiar { flex: 0 0 38px; width: 38px; height: 38px; padding: 0; margin: 0 0 8px; text-align: center; border-radius: 50%; }
+  .cambiar.abierto { visibility: hidden; }
+  .descPanel.menuDe { inset: 0; display: block; }
+  .descCaja.menuCaja { position: absolute; width: calc(100% - 32px); max-width: 400px; padding: 14px; text-align: left; background: rgba(20, 40, 66, .90); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), 0 14px 36px rgba(0, 0, 0, .5); }
+  .menuCaja > strong { padding: 0 40px 0 4px; line-height: 1.3; min-height: 32px; }
+  .menuGrupos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px; text-align: left; color: var(--texto); background: none; border: 0; border-top: 1px solid var(--borde); }
+  .menuGrupos .redondo, .menuGrupos .redondo img { width: 38px; height: 38px; } .menuGrupos .redondo .ico { width: 24px; height: 24px; }
   .aviso { padding: 12px; border-radius: 8px; margin-bottom: 16px; border: 1px solid var(--borde); }
   .aviso.error { border-color: var(--error); color: var(--error); }
   .aviso.ok { border-color: var(--ok); color: var(--ok); }
@@ -129,9 +136,7 @@
   .masSerie[hidden] { display: none; }
   .ejercicio .cabeza { position: relative; }
   .cambiar { margin-left: auto; flex: 0 0 38px; width: 38px; height: 38px; padding: 0; font: inherit; font-size: 18px; line-height: 1; color: var(--texto); background: var(--fondo); border: 1px solid var(--borde); border-radius: 50%; cursor: pointer; }
-  .cambioPanel { margin: 6px 0; padding: 8px; border: 1px solid var(--borde); border-radius: 8px; background: var(--fondo); }
-  .cambioLista { max-height: 48vh; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-right: 2px; }
-  .cambioPanel input { width: 100%; box-sizing: border-box; margin-top: 6px; }
+  .cambioPanel input { width: 100%; box-sizing: border-box; margin: 6px 0 8px; }
   .opcionCambio { display: flex; align-items: center; gap: 8px; width: 100%; margin: 0 0 4px; padding: 4px 8px; text-align: left; font: inherit; color: var(--texto); background: var(--tarjeta); border: 1px solid var(--borde); border-radius: 8px; cursor: pointer; }
   .opcionCambio .nombreCambio { flex: 1; min-height: 48px; padding: 4px 0; text-align: left; font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
   .opcionCambio .verGrande { position: relative; flex: 0 0 56px; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 6px; background: #fff; cursor: zoom-in; overflow: hidden; }
@@ -178,7 +183,7 @@
   body:has(.lineaSitio) .chatPanel { top: 12px; }   /* dentro de Sites no hay barra de arriba propia */
   body:not(.conBarra) .chatPanel, body.escribiendo .chatPanel { bottom: 12px; }
   body:not(.conBarra) .descPanel, body.escribiendo .descPanel { bottom: 12px; }
-  body:has(#chatPanel:not([hidden])) .chatBtn, body:has(.descPanel) .descPill { visibility: hidden; }   /* solo el botón que abrió; el otro se ve a través */
+  body:has(#chatPanel:not([hidden])) .chatBtn, body:has(.descPanel:not(.menuDe)) .descPill { visibility: hidden; }   /* solo el botón que abrió; el otro se ve a través */
   body:has(#chatPanel:not([hidden])), body:has(.descPanel) { overflow: hidden; }   /* el fondo no se mueve */
   .chatCabeza { flex: none; display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 16px; background: rgba(31, 58, 90, .35); border-bottom: 1px solid rgba(255, 255, 255, .12); }
   .chatCabeza strong { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 17px; }
@@ -285,8 +290,11 @@
   .botonesFila button { padding: 8px 12px; color: var(--texto); font: inherit; }
   .lienzo svg { width: 100%; height: auto; display: block; }
   .lienzo .eje { stroke: var(--borde); } .lienzo .txt { fill: var(--suave); font-size: 11px; }
-  .lienzo .linea { stroke: var(--acento); fill: none; stroke-width: 2; } .lienzo .linea2 { stroke: var(--alerta); fill: none; stroke-width: 2; }
-  .lienzo .punto1 { fill: var(--acento); } .lienzo .banda { fill: var(--ok); opacity: .15; } .lienzo .barra1 { fill: var(--acento); } .lienzo .barraPlan { fill: none; stroke: var(--suave); stroke-dasharray: 3 2; } .lienzo .cambio { stroke: var(--suave); stroke-width: 1.5; stroke-dasharray: 4 3; }
+  .lienzo .linea { stroke: var(--acento); fill: none; stroke-width: 2; stroke-linejoin: round; } .lienzo .linea2 { stroke: #f0883e; fill: none; stroke-width: 2; stroke-linejoin: round; } .lienzo .union { stroke: var(--acento); opacity: .45; fill: none; stroke-width: 1.5; }
+  .lienzo .area { fill: var(--acento); opacity: .16; } .lienzo .fresco { fill: var(--acento); } .lienzo .cansado { fill: #f0883e; } .lienzo .cero { stroke: var(--suave); }
+  .lienzo .valor { fill: var(--texto); font-size: 11px; font-weight: 700; } .lienzo .letra { fill: #06121f; font-size: 11px; font-weight: 700; } .lienzo .celda0 { stroke: var(--borde); }
+  .lienzo .guia { stroke: var(--texto); fill: none; stroke-width: 1.5; } .lectura { text-align: center; min-height: 24px; font-size: 14px; color: var(--texto); }
+  .lienzo .punto1 { fill: var(--acento); } .lienzo .punto1.fuera { fill: #f0883e; } .lienzo .banda { fill: var(--ok); opacity: .15; } .lienzo .barra1 { fill: var(--acento); } .lienzo .barraPlan { fill: var(--acento); opacity: .22; } .lienzo .cambio { stroke: var(--suave); stroke-width: 1.5; stroke-dasharray: 4 3; }
   /* Diseño 2026-12-13: rotulos en mayusculas, resumen del dia, ejercicios numerados, casillas al dedo */
   h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--suave); }
   #cardWellness h2 { color: var(--texto); }
@@ -409,7 +417,7 @@
   input[type=email], input[type=password], input[type=text], input[type=search], input[type=time], input[type=date], textarea, select, .serie input { background: #0a1524; box-shadow: inset 0 2px 4px rgba(0, 0, 0, .35); }
   /* Recuadros redondeados */
   .tarjeta, details.grupo, .semana, .amrap { border-radius: 24px; }
-  .resumenHoy, .tarjetaProg, .cambioPanel, .nutPanel { border-radius: 20px; }
+  .resumenHoy, .tarjetaProg, .nutPanel { border-radius: 20px; }
   input[type=email], input[type=password], input[type=text], input[type=search], input[type=time], input[type=date], select, textarea, .serie input, .nutMetas div, .aviso, .opcionCambio, .lista li button { border-radius: 18px; }
   .chatEscribir textarea { border-radius: 24px; }
   .masSerie, .vista, .escala button, .nutBtns button, .botonesFila button { border-radius: 999px; }
@@ -528,7 +536,6 @@
       </div>
       <input id="filtro" type="search" placeholder="Buscar" aria-label="Buscar" hidden>
       <ul id="listaPlanillas" class="lista"></ul>
-      <button class="enlace" id="btnMover" type="button" hidden>Cambiar de grupo</button>
     </section>
 
     <!-- Pantalla: deportista (v4): dos botones grandes -->
@@ -937,55 +944,39 @@ var Evolucion = (function () {
     cargar().then(function () { if (e === yo) { if (!e.lienzo.classList.contains('js-plotly-plot')) e.lienzo.textContent = ''; dibujar(); } },
       function () { if (e === yo) e.lienzo.textContent = 'No se pudo cargar el gráfico. Revisa tu conexión e intenta de nuevo.'; });
   }
-  /* ---------- un gráfico de «Mi progreso» en 3D (solo entrenador; 2026-12-22): los mismos datos y valores que el 2D ---------- */
+  /* ---------- 3D de «Mi progreso» (solo entrenador; 2026-12-22): solo donde hay 3 variables. Fecha, variable cruzada (d.cruce.k) y valor del gráfico (d.cruce.v). ---------- */
   var g3 = null;
+  var SEM = { verde: '#3fb97a', 'verde alto': '#3fb97a', amarillo: '#e0a93b', rojo: '#e5564f' };
   function soltar3D() { if (g3 && window.Plotly) Plotly.purge(g3); g3 = null; }
   function trazas3D(d) {
-    var T = [], series = d.series.filter(function (s) { return s.pts.length; }), todos = [];
-    series.forEach(function (s) { todos = todos.concat(s.pts); }); if (d.plan) todos = todos.concat(d.plan);
-    var xs = todos.map(function (p) { return ms(p.x); }), x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
-    if (x1 === x0) { x0 -= 3 * DIA; x1 += 3 * DIA; }
-    var ys = todos.map(function (p) { return p.y; }); if (d.banda) ys.push(d.banda.min, d.banda.max);
-    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys), pad;
-    if (d.tipo === 'barras') { y0 = Math.min(0, y0); y1 += (y1 - y0) * 0.1 || 1; }
-    else if (d.tipo === 'semaforo') { y0 = 0.5; y1 = 3.5; }
-    else { pad = (y1 - y0) * 0.1 || 1; y0 -= pad; y1 += pad; }
-    function f(t) { return new Date(t).toISOString().slice(0, 19).replace('T', ' '); }
-    function texto(p) { return fecha(p.x) + ': ' + (d.tipo === 'semaforo' ? (p.t || '') : num(p.y) + ' ' + (d.unidad || '')) + (p.e ? ' ★ mejora real' : ''); }
-    function marcas(pts, i, col) {
-      return { type: 'scatter3d', mode: 'markers+text', x: pts.map(function (p) { return p.x; }), y: pts.map(function () { return i; }), z: pts.map(function (p) { return p.y; }),
-        marker: { color: col, size: d.tipo === 'linea' || d.tipo === 'doble' ? 4 : 6, line: { color: '#ffffff', width: 1 } }, text: pts.map(function (p) { return p.e ? '★' : ''; }), textposition: 'top center',
-        textfont: { color: '#ffe066', size: 16 }, hovertext: pts.map(texto), hoverinfo: 'text', showlegend: false };
+    var c = d.cruce, P = c.pts, forma = c.tipo === 'forma';
+    var X = P.map(function (p) { return p.x; }), Y = P.map(function (p) { return p.k; }), Z = P.map(function (p) { return p.v; });
+    var z0 = Math.min.apply(null, Z), z1 = Math.max.apply(null, Z), pad = (z1 - z0) * 0.12 || 1; z0 -= pad; z1 += pad;
+    var cols = forma ? P.map(function (p) { return SEM[p.t] || '#8a94a3'; }) : COLORES[0];
+    function texto(p) {
+      return fecha(p.x) + '<br>' + (forma ? 'ATL ' + num(p.v) + ' · CTL ' + num(p.k) + '<br>Semáforo: ' + (p.t || 'sin dato')
+        : num(p.v) + ' ' + (d.unidad || '') + '<br>' + c.eje + ': ' + num(p.k) + ' ' + c.unidad) + (p.e ? ' ★ mejora real' : '');
     }
-    function caja(p, i, col, opaco, medio) {
-      var t = ms(p.x), a = f(t - medio), b = f(t + medio), ya = i - ANCHO, yb = i + ANCHO;
-      return { type: 'mesh3d', x: [a, b, b, a, a, b, b, a], y: [ya, ya, yb, yb, ya, ya, yb, yb], z: [0, 0, 0, 0, p.y, p.y, p.y, p.y], alphahull: 0, color: col, opacity: opaco, flatshading: true, hovertext: texto(p), hoverinfo: 'text' };
+    var T = [], L = { hoverinfo: 'skip', showlegend: false }, xs = X.slice().sort(), x0 = xs[0], x1 = xs[xs.length - 1];
+    function linea(x, y, z, col, ancho) { T.push(Object.assign({ type: 'scatter3d', mode: 'lines', x: x, y: y, z: z, line: { color: col, width: ancho } }, L)); }
+    function plano(y, z, col, op) { T.push(Object.assign({ type: 'surface', x: [[x0, x1], [x0, x1]], y: [[y[0], y[0]], [y[1], y[1]]], z: z, colorscale: [[0, col], [1, col]], showscale: false, opacity: op, contours: { x: { highlight: false }, y: { highlight: false }, z: { highlight: false } } }, L)); }
+    var y0 = Math.min.apply(null, Y), y1 = Math.max.apply(null, Y), py = (y1 - y0) * 0.1 || 1; y0 -= py; y1 += py;
+    if (forma) {   // recorrido día a día; plano inclinado = cansancio igual a forma
+      y0 = z0 = Math.min(y0, z0); y1 = z1 = Math.max(y1, z1);
+      plano([y0, y1], [[y0, y0], [y1, y1]], '#8fb4dd', 0.28); linea(X, Y, Z, '#8a94a3', 3);
+    } else {
+      if (d.banda) { z0 = Math.min(z0, d.banda.min - pad / 2); z1 = Math.max(z1, d.banda.max + pad / 2); [d.banda.min, d.banda.max].forEach(function (v) { plano([y0, y1], [[v, v], [v, v]], '#3fb97a', 0.2); }); cols = P.map(function (p) { return p.v < d.banda.min ? '#f0883e' : COLORES[0]; }); }
+      var lx = [], ly = [], lz = [];   // palito al piso: fecha y variable cruzada
+      P.forEach(function (p) { lx.push(p.x, p.x, null); ly.push(p.k, p.k, null); lz.push(z0, p.v, null); });
+      linea(lx, ly, lz, '#5b708c', 4);
+      // 1RM: el orden importa (progresión), se une y se proyecta atrás. Salto: se mira la relación, no se une.
+      if (c.tipo === 'series') { linea(X, X.map(function () { return y1; }), Z, '#8a94a3', 3); linea(X, Y, Z, COLORES[0], 5); }
     }
-    series.forEach(function (s, i) {
-      var col = i ? COLORES[1] : COLORES[0], P = s.pts;
-      if (d.tipo === 'barras') {
-        var medio = Math.max(1, Math.min(3, (x1 - x0) / DIA / Math.max(6, P.length) * 0.3)) * DIA;
-        P.forEach(function (p) { T.push(caja(p, 0, col, 1, medio)); });
-        if (d.plan) d.plan.forEach(function (p) { T.push(caja(p, 1, '#8a94a3', 0.55, medio)); });
-        return;
-      }
-      if (d.tipo === 'linea' || d.tipo === 'doble') {
-        var X = P.map(function (p) { return p.x; }), Z = P.map(function (p) { return p.y; });
-        if (P.length > 1) T.push({ type: 'surface', x: [X, X], y: [X.map(function () { return i - ANCHO; }), X.map(function () { return i + ANCHO; })], z: [Z, Z], colorscale: [[0, col], [1, col]], showscale: false, opacity: 0.85, hoverinfo: 'skip', contours: { x: { highlight: false }, y: { highlight: false }, z: { highlight: false } } });
-        T.push(marcas(P, i, col)); return;
-      }
-      var cols = d.tipo === 'semaforo' ? P.map(function (p) { return ({ verde: '#3fb97a', 'verde alto': '#3fb97a', amarillo: '#e0a93b', rojo: '#e5564f' })[p.t] || '#8a94a3'; }) : col, lx = [], ly = [], lz = [];
-      P.forEach(function (p) { lx.push(p.x, p.x, null); ly.push(i, i, null); lz.push(y0, p.y, null); });
-      T.push({ type: 'scatter3d', mode: 'lines', x: lx, y: ly, z: lz, line: { color: d.tipo === 'semaforo' ? '#8a94a3' : col, width: 4 }, hoverinfo: 'skip', showlegend: false });
-      T.push(marcas(P, i, cols));
-    });
-    var carriles = d.tipo === 'barras' && d.plan ? 2 : Math.max(1, series.length), fondo = carriles - 0.45, borde = [f(x0), f(x1)];
-    if (d.banda) T.push({ type: 'surface', x: [borde, borde], y: [[fondo, fondo], [fondo, fondo]], z: [[d.banda.min, d.banda.min], [d.banda.max, d.banda.max]], colorscale: [[0, '#3fb97a'], [1, '#3fb97a']], showscale: false, opacity: 0.25, hoverinfo: 'skip' });
-    if (d.marca && ms(d.marca.x) >= x0 && ms(d.marca.x) <= x1) T.push({ type: 'scatter3d', mode: 'lines', x: [d.marca.x, d.marca.x], y: [fondo, fondo], z: [y0, y1], line: { color: '#ffffff', width: 3, dash: 'dash' }, hoverinfo: 'skip', showlegend: false });
-    var ejeZ = { range: [y0, y1], gridcolor: '#33475f', color: '#b8c2cf', title: { text: '' } };
-    if (d.tipo === 'semaforo') { ejeZ.tickvals = [1, 2, 3]; ejeZ.ticktext = ['Verde', 'Amarillo', 'Rojo']; }
-    return { datos: T, escena: { xaxis: { type: 'date', range: [f(x0 - 4 * DIA), f(x1 + 4 * DIA)], nticks: 4, tickformat: '%d-%m-%y', gridcolor: '#33475f', color: '#b8c2cf', title: { text: '' } }, zaxis: ejeZ,
-      yaxis: { range: [-0.6, carriles - 0.4], showticklabels: false, gridcolor: '#33475f', title: { text: '' } }, aspectmode: 'manual', aspectratio: { x: 1.15, y: carriles > 1 ? 0.7 : 0.45, z: 0.9 }, dragmode: 'turntable' } };
+    T.push({ type: 'scatter3d', mode: 'markers+text', x: X, y: Y, z: Z, marker: { color: cols, symbol: forma ? P.map(function (p) { return p.t === 'rojo' ? 'square' : p.t === 'amarillo' ? 'diamond' : 'circle'; }) : 'circle', size: forma ? 4 : 7, line: { color: '#ffffff', width: forma ? 0 : 1 } },
+      text: P.map(function (p) { return p.e ? '★' : ''; }), textposition: 'top center', textfont: { color: '#ffe066', size: 16 }, hovertext: P.map(texto), hoverinfo: 'text', showlegend: false });
+    function eje(titulo, extra) { return Object.assign({ gridcolor: '#33475f', color: '#b8c2cf', title: { text: titulo, font: { size: 12 } } }, extra || {}); }
+    return { datos: T, escena: { xaxis: eje('', { type: 'date', nticks: 4, tickformat: '%d-%m-%y' }), yaxis: eje(c.eje + (c.tipo === 'recuperacion' ? ' (%)' : ''), { range: [y0, y1], nticks: 5 }),
+      zaxis: eje(forma ? 'ATL' : d.unidad || '', { range: [z0, z1], nticks: 5 }), aspectmode: 'manual', aspectratio: { x: 1.15, y: 0.85, z: 0.9 }, dragmode: 'turntable' } };
   }
   function grafico3D(caja, d) {
     soltar3D();
@@ -993,7 +984,9 @@ var Evolucion = (function () {
     lienzo.style.touchAction = 'none'; caja.appendChild(lienzo);
     function pintar3D() {
       if (g3 !== lienzo || !window.Plotly) return;
-      var t = trazas3D(d); var v = VISTAS[vista]; t.escena.camera = { eye: { x: v.x * 1.15, y: v.y * 1.15, z: v.z * 1.15 } };   // un poco más lejos: que no se corten los números t.escena.uirevision = vista + vez;
+      var t = trazas3D(d), v = VISTAS[vista];
+      t.escena.camera = { eye: { x: v.x * 1.55, y: v.y * 1.55, z: v.z * 1.55 }, center: { x: 0, y: 0, z: -0.08 } };   // más lejos: que no se corten números ni títulos de los ejes
+      t.escena.uirevision = vista + vez;
       Plotly.react(lienzo, t.datos, { paper_bgcolor: 'rgba(0,0,0,0)', font: { color: '#e8eef6', size: 11 }, margin: { l: 0, r: 0, t: 0, b: 0 }, showlegend: false, hoverlabel: { align: 'left' }, scene: t.escena }, { displayModeBar: false, responsive: true, scrollZoom: false });
     }
     var f = fila(Object.keys(VISTAS), -1, function (i) { vista = Object.keys(VISTAS)[i]; vez++; pintar3D(); }); caja.appendChild(f);
@@ -1091,6 +1084,7 @@ var Evolucion = (function () {
     navN++;
     cargas = cargas.filter(function (c) { return !c.lee; }); pintarCarga();
     Array.prototype.forEach.call(document.querySelectorAll('.descPanel'), function (x) { x.parentNode.removeChild(x); });
+    Array.prototype.forEach.call(document.querySelectorAll('.abierto'), function (x) { x.classList.remove('abierto'); });
     if (!$('chatPanel').hidden) chatCerrar();
   }
   $('barraAbajo').addEventListener('click', function (ev) { var b = ev.target.closest('button'); if (b && !b.disabled) navegar(); }, true);
@@ -1320,7 +1314,7 @@ var Evolucion = (function () {
   }
   /* ---------- despues de entrar ---------- */
   function iniciar(datos) {
-    estado.datos = datos; grupoVisto = null; moviendo = false; aviso('');
+    estado.datos = datos; grupoVisto = null; aviso('');
     chat.visto = Date.now(); setTimeout(chatMirar, 4000);   // después de lo que se carga al entrar
     $('filaCambiarClave').hidden = false; textoClave();
     if (datos.rol === 'deportista' && !datos.tieneClave) { abrirClave(true); return; }
@@ -1347,7 +1341,7 @@ var Evolucion = (function () {
     { id: 'ficticio', n: 'Datos ficticios', d: 'M9.5 3h5M10.5 3v6L5 18.5A1.7 1.7 0 0 0 6.5 21h11a1.7 1.7 0 0 0 1.5-2.5L13.5 9V3M7.6 15h8.8' }
   ];
   var SIN_GRUPO = { id: '', n: 'Sin grupo', d: 'M12 4.5a3.5 3.5 0 1 0 .01 0M5 20c0-4 3-6.5 7-6.5s7 2.5 7 6.5' };
-  var grupoVisto = null, moviendo = false;   // grupo abierto (null = la lista de grupos)
+  var grupoVisto = null;   // grupo abierto (null = la lista de grupos)
   function grupoDe(id) { return GRUPOS.filter(function (g) { return g.id === id; })[0] || SIN_GRUPO; }
   function redondo(g) {
     if (g.img) return h('span', { clase: 'redondo g-' + g.id }, [h('img', { src: 'data:image/png;base64,' + g.img, alt: '' })]);
@@ -1356,7 +1350,7 @@ var Evolucion = (function () {
     p.setAttribute('d', g.d); s.appendChild(p);
     return h('span', { clase: 'redondo g-' + (g.id || 'sin') }, [s]);
   }
-  function verGrupo(id) { grupoVisto = id; moviendo = false; $('filtro').value = ''; aviso(''); pintarLista(); }
+  function verGrupo(id) { grupoVisto = id; $('filtro').value = ''; aviso(''); pintarLista(); }
   function pintarGrupos(ul) {
     GRUPOS.concat(SIN_GRUPO).forEach(function (g) {
       var n = estado.datos.planillas.filter(function (p) { return grupoDe(p.grupo) === g; }).length;
@@ -1366,19 +1360,45 @@ var Evolucion = (function () {
       ul.appendChild(h('li', {}, [b]));
     });
   }
-  /** Una fila por planilla individual y una por equipo. */
-  function pintarMover(ul, lista) {
-    var vistos = {};
-    lista.forEach(function (p) {
-      if (p.equipo) { if (vistos[p.equipo]) return; vistos[p.equipo] = true; }
-      var n = p.equipo ? lista.filter(function (x) { return x.equipo === p.equipo; }).length : 0;
-      var nombre = n ? 'Equipo de ' + p.nombre + (n > 1 ? ' y ' + (n - 1) + ' más' : '') : p.nombre;
-      var sel = h('select', { 'aria-label': 'Grupo de ' + nombre });
-      (p.grupo ? GRUPOS : [SIN_GRUPO].concat(GRUPOS)).forEach(function (g) { sel.appendChild(h('option', { value: g.id, texto: g.n })); });
-      sel.value = p.grupo;
-      sel.addEventListener('change', function () { moverA(p, sel.value); });
-      ul.appendChild(h('li', { clase: 'mover' }, [h('span', { texto: nombre }), sel]));
+  /** Menú que sale desde un botón hacia abajo (como el del temporizador): el botón desaparece mientras está abierto y el menú vuelve a él al cerrar.
+   *  alto = espacio que conviene tener (si el contenido llega después). Devuelve cerrar(). */
+  function desplegar(boton, titulo, contenido, alto) {
+    var libre = function () { return window.innerHeight - (document.body.classList.contains('conBarra') ? 100 : 12); };
+    var equis = h('button', { clase: 'descCerrar', type: 'button', texto: '✕', 'aria-label': 'Cerrar' });
+    var caja = h('div', { clase: 'descCaja menuCaja', role: 'dialog', 'aria-label': titulo }, [equis, h('strong', { texto: titulo }), contenido]);
+    var fondo = h('div', { clase: 'descPanel menuDe' }, [caja]);
+    fondo.style.visibility = 'hidden'; document.body.appendChild(fondo);
+    var quiere = Math.min(Math.max(alto || 0, caja.offsetHeight), libre() - 12), r = boton.getBoundingClientRect();
+    if (r.top + quiere > libre()) { window.scrollBy(0, r.top + quiere - libre()); r = boton.getBoundingClientRect(); }   // sube la página para que quepa hacia abajo
+    var top = Math.max(12, Math.min(r.top, libre() - quiere)), der = Math.max(16, document.documentElement.clientWidth - r.right);
+    caja.style.top = top + 'px'; caja.style.right = der + 'px'; caja.style.width = 'min(400px, calc(100% - ' + (der + 16) + 'px))'; caja.style.maxHeight = libre() - top + 'px';
+    caja.style.transformOrigin = 'calc(100% - ' + r.width / 2 + 'px) ' + (r.top + r.height / 2 - top) + 'px';
+    fondo.style.visibility = ''; boton.classList.add('abierto');
+    var tecla = function (ev) { if (ev.key === 'Escape' && !document.querySelector('.gifGrande')) cerrar(); };
+    var cerrar = function () {
+      document.removeEventListener('keydown', tecla); fondo.classList.add('cerrando');
+      setTimeout(function () { if (fondo.parentNode) fondo.parentNode.removeChild(fondo); boton.classList.remove('abierto'); }, 230);
+    };
+    equis.addEventListener('click', cerrar); document.addEventListener('keydown', tecla);
+    fondo.addEventListener('click', function (ev) { if (ev.target === fondo) cerrar(); });
+    // Con el teclado abierto, el menú sube para que se vea la lista.
+    caja.addEventListener('focusin', function (ev) { if (ev.target.tagName === 'INPUT' && window.matchMedia('(pointer: coarse)').matches) { caja.style.top = '12px'; caja.style.maxHeight = '60vh'; } });
+    return cerrar;
+  }
+  /** Botón ⇄ de cada deportista: menú con los grupos. Un equipo cambia completo. */
+  function filaDeportista(p, abrir) {
+    var mv = h('button', { type: 'button', clase: 'cambiar', texto: '⇄', title: 'Cambiar de grupo', 'aria-label': 'Cambiar de grupo a ' + p.nombre, 'aria-haspopup': 'dialog' });
+    mv.addEventListener('click', function () {
+      var cerrar, lista = h('div', { clase: 'menuGrupos' });
+      GRUPOS.forEach(function (g) {
+        if (g.id === p.grupo) return;
+        var b = h('button', { type: 'button' }, [redondo(g), h('span', { texto: g.n })]);
+        b.addEventListener('click', function () { cerrar(); moverA(p, g.id); });
+        lista.appendChild(b);
+      });
+      cerrar = desplegar(mv, p.equipo ? 'Pasar todo el equipo a…' : 'Pasar a ' + p.nombre + ' a…', lista);
     });
+    return h('li', {}, [h('div', { clase: 'fDep' }, [abrir, mv])]);
   }
   function moverA(p, id) {
     if (!id) return;
@@ -1400,22 +1420,19 @@ var Evolucion = (function () {
     // Entrenador: primero los grupos; al buscar se mira en todos.
     var lista = ent && g && !q ? d.planillas.filter(function (p) { return grupoDe(p.grupo) === g; }) : d.planillas;
     $('btnGrupos').hidden = !ent || !g;
-    $('btnMover').hidden = !ent || !g || !!q || !lista.length; $('btnMover').textContent = moviendo ? 'Listo' : 'Cambiar de grupo';
     if (ent && !q && !g) { pintarGrupos(ul); mostrar('pElegir'); return; }
-    if (ent && !q && moviendo) { pintarMover(ul, lista); mostrar('pElegir'); return; }
     if (ent && !lista.length) ul.appendChild(h('li', { clase: 'suave', texto: 'Aún no hay deportistas en este grupo.' }));
     lista.forEach(function (p) {
       if (q && (p.nombre + ' ' + p.tipo).toLowerCase().indexOf(q) < 0) return;
       var b = h('button', { type: 'button' }, [h('span', { texto: p.nombre }), h('small', { texto: p.tipo + (p.ultima ? ' · Última actividad: ' + haceDias(p.ultima, d.hoy) : '') })]);
       if (p.ref === estado.ref) b.className = 'elegido';
       b.addEventListener('click', function () { abrirPlanilla(p.ref); });
-      ul.appendChild(h('li', {}, [b]));
+      ul.appendChild(ent ? filaDeportista(p, b) : h('li', {}, [b]));
     });
     mostrar('pElegir');
   }
   $('filtro').addEventListener('input', pintarLista);
   $('btnGrupos').addEventListener('click', function () { verGrupo(null); });
-  $('btnMover').addEventListener('click', function () { moviendo = !moviendo; pintarLista(); });
 
   /** v4: al elegir un deportista (planilla individual) aparecen dos botones: Evaluacion y Sesion de entrenamiento. La grupal va directo a la sesion. */
   function abrirPlanilla(ref) {
@@ -2082,20 +2099,62 @@ var Evolucion = (function () {
      Parte solo al anotar la medida principal de una serie, con el «descanso» (s) del plan.
      El tiempo que cambia el entrenador queda en este teléfono, por planilla y ejercicio. */
   var DESC_SIN_PLAN = 30;   // ejercicio sin «descanso» en el plan (p. ej. la activación)
-  var desc = { fin: 0, ej: '', seg: 0, ref: null, hay: false, tic: null };
+  var desc = { fin: 0, ej: '', seg: 0, ref: null, hay: false, tic: null, avisos: [] };
   function mmss(s) { return Math.floor(s / 60) + ':' + ('0' + s % 60).slice(-2); }
   function descClave(ej) { return 'pp_desc|' + estado.ref + '|' + ej; }
   function descSeg(ej, plan) {
     try { var v = parseInt(localStorage.getItem(descClave(ej)), 10); if (v > 0) return v; } catch (e) { /* sin almacenamiento */ }
     return parseInt(plan, 10) || DESC_SIN_PLAN;
   }
-  function descDetener() { clearInterval(desc.tic); desc.fin = 0; }
+  /* Sonidos (2026-12-23): «Halfway there» a la mitad, dos golpes a los 10 s y un pitido en cada uno de los últimos 3 s.
+     Los tonos se generan aquí y la voz es la del propio teléfono (inglés): no se descarga nada. El teléfono exige un toque antes de sonar. */
+  var son = { ctx: null, voz: false };
+  function sonListo() {
+    try {
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if (!son.ctx && AC) son.ctx = new AC();
+      if (son.ctx && son.ctx.state !== 'running') son.ctx.resume();
+      if (!son.voz && window.speechSynthesis) { son.voz = true; var u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }
+    } catch (e) { /* sin sonido */ }
+  }
+  ['click', 'touchend', 'change'].forEach(function (ev) { document.addEventListener(ev, function () { if (estado.token && !$('pHoy').hidden) sonListo(); }, true); });
+  function tono(cuando, hz, dura, forma, vol, hzFin) {
+    var c = son.ctx; if (!c || c.state !== 'running') return;
+    var o = c.createOscillator(), g = c.createGain(), t = c.currentTime + cuando;
+    o.type = forma; o.frequency.setValueAtTime(hz, t); if (hzFin) o.frequency.exponentialRampToValueAtTime(hzFin, t + dura);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .004); g.gain.exponentialRampToValueAtTime(.0001, t + dura);
+    o.connect(g); g.connect(c.destination); o.start(t); o.stop(t + dura + .02);
+  }
+  function golpe(cuando) { tono(cuando, 950, .09, 'triangle', .9, 420); tono(cuando, 2100, .03, 'square', .25); }   // golpe seco, tipo madera
+  function sonar(cual) {
+    if (cual === 'mitad') {
+      if (!window.speechSynthesis) return;
+      var u = new SpeechSynthesisUtterance('Halfway there'); u.lang = 'en-US'; u.rate = 1; u.volume = 1;
+      var v = speechSynthesis.getVoices().filter(function (x) { return /^en[-_]US/i.test(x.lang); })[0]; if (v) u.voice = v;
+      speechSynthesis.cancel(); speechSynthesis.speak(u);
+    } else if (cual === 'diez') { golpe(0); golpe(.2); }
+    else tono(0, 1000, .16, 'sine', .9);
+  }
+  /** Avisos del descanso: [ms que faltan, sonido]. La mitad se omite si queda encima de los 10 s. */
+  function avisosDescanso(seg) {
+    var a = [];
+    if (seg >= 24) a.push([seg * 500, 'mitad']);
+    if (seg > 12) a.push([10000, 'diez']);
+    [3, 2, 1].forEach(function (n) { if (seg > n) a.push([n * 1000, 'pito']); });
+    return a;
+  }
+  /** Suena lo que toca. Si la pantalla estuvo apagada, lo atrasado más de 0,9 s ya no suena. */
+  function descSonar(falta) {
+    while (desc.avisos.length && falta <= desc.avisos[0][0]) { var a = desc.avisos.shift(); if (a[0] - falta < 900) sonar(a[1]); }
+  }
+  function descDetener() { clearInterval(desc.tic); desc.fin = 0; desc.avisos = []; }
   function descIniciar(ej, seg) {
     desc.ej = ej; desc.seg = seg; descDetener();
-    if (seg > 0) { desc.fin = Date.now() + seg * 1000; desc.tic = setInterval(descPintar, 250); }
+    if (seg > 0) { desc.fin = Date.now() + seg * 1000; desc.avisos = avisosDescanso(seg); desc.tic = setInterval(descPintar, 100); }
     descPintar();
   }
   function descPintar() {
+    if (desc.fin) descSonar(desc.fin - Date.now());
     var p = $('descPill'), queda = desc.fin ? Math.ceil((desc.fin - Date.now()) / 1000) : 0;
     if (desc.fin && queda <= 0) {
       queda = 0;
@@ -2374,17 +2433,16 @@ var Evolucion = (function () {
   function botonCambio(e, fila) {
     var GIF_OK = /^https:\/\/lh3\.googleusercontent\.com\/d\/[A-Za-z0-9_-]{25,60}$/;
     var b = h('button', { clase: 'cambiar', type: 'button', texto: '⇄', title: 'Cambiar ejercicio', 'aria-label': 'Cambiar ejercicio' });
-    var panel = null;
+    var panel = null, cerrar = null;
     var elegir = function (nombre) {
+      if (cerrar) cerrar();
       conCarga('Guardando…', llamar('portalGuardarCambio', estado.token, estado.ref, estado.fecha, e.ejercicio, nombre)).then(function (r) {
         if (!revisar(r)) return;
         cargarDia(true);   // vuelve a leer el día; lo anotado y no guardado se repone desde el borrador
       }, function () { aviso('Sin conexión. No se guardó; intenta de nuevo.', 'error'); });
     };
     b.addEventListener('click', function () {
-      if (panel) { panel.parentNode.removeChild(panel); panel = null; return; }
       panel = h('div', { clase: 'cambioPanel' });
-      fila.insertBefore(panel, fila.firstChild.nextSibling);
       var lista = h('div', { clase: 'cambioLista' });
       var buscar = h('input', { type: 'text', maxlength: '60', placeholder: 'Buscar más ejercicios…', 'aria-label': 'Buscar ejercicio' });
       var pintar = function (res, vacio) {
@@ -2412,7 +2470,8 @@ var Evolucion = (function () {
         bv.addEventListener('click', function () { elegir(''); });
         panel.appendChild(bv);
       }
-      panel.appendChild(lista); panel.appendChild(buscar);
+      panel.appendChild(buscar); panel.appendChild(lista);
+      cerrar = desplegar(b, 'Cambiar ' + dato(e.cambio || e.ejercicio), panel, 420);
       lista.appendChild(h('div', { clase: 'detalle', texto: 'Buscando ejercicios parecidos…' }));
       llamar('portalAlternativas', estado.token, estado.ref, estado.fecha, e.ejercicio).then(function (r) {
         if (!revisar(r)) return;
@@ -2784,15 +2843,24 @@ var Evolucion = (function () {
 
   function numTxt(x) { return x === null || x === undefined ? 's/d' : String(x).replace('.', ','); }
 
-  function miniSvg(vals) {
+  function miniSvg(vals, tipo) {
     var svg = s('svg', { viewBox: '0 0 100 34', 'class': 'mini', 'aria-hidden': 'true', preserveAspectRatio: 'none' });
     if (!vals || vals.length < 2) return svg;
+    if (tipo === 'barras' || tipo === 'semaforo') {   // mismo tipo que el gráfico grande
+      var tope = Math.max.apply(null, vals) || 1, an = 100 / vals.length;
+      vals.forEach(function (v, i) {
+        var al = tipo === 'semaforo' ? 12 : Math.max(1, v / tope * 28), r = s('rect', { x: i * an + .7, y: tipo === 'semaforo' ? 11 : 31 - al, width: an - 1.4, height: al, rx: 1.5 });
+        r.setAttribute('style', 'fill:' + (tipo === 'semaforo' ? ['', 'var(--ok)', 'var(--alerta)', 'var(--error)'][v] : 'var(--acento)')); svg.appendChild(r);
+      });
+      return svg;
+    }
     var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals), rg = mx - mn || 1;
     var pts = vals.map(function (v, i) { return (i * 100 / (vals.length - 1)).toFixed(1) + ',' + (30 - (v - mn) / rg * 26).toFixed(1); });
     svg.appendChild(s('polyline', { points: pts.join(' ') }));
     return svg;
   }
 
+  function valorTarjeta(t) { return t.tipo === 'semaforo' ? t.clasif : numTxt(t.ultimo); }
   /** Mi progreso: tarjetas agrupadas por capacidad en grupos que se pliegan (el primero abierto). */
   function pintarTarjetas() {
     var cont = $('progTarjetas'); vaciar(cont); cont.className = '';
@@ -2804,14 +2872,14 @@ var Evolucion = (function () {
     });
     grupos.forEach(function (k, gi) {
       var ts = porCap[k], ult = ts[0];
-      var resumen = ult ? ult.titulo + ': ' + numTxt(ult.ultimo) + ' ' + (ult.unidad || '') : 'No hay datos';
+      var resumen = ult ? ult.titulo + ': ' + valorTarjeta(ult) + ' ' + (ult.unidad || '') : 'No hay datos';
       var rej = h('div', { clase: 'rejilla' });
       ts.forEach(function (t) {
         var flecha = h('span', { clase: 'flecha ' + (t.bueno === true ? 'bueno' : t.bueno === false ? 'malo' : 'neutro'), texto: t.flecha || '' });
-        var val = h('div', { clase: 'val' }, [numTxt(t.ultimo), h('span', { clase: 'uni', texto: t.unidad || '' }), flecha]);
+        var val = h('div', { clase: 'val' }, [valorTarjeta(t), h('span', { clase: 'uni', texto: t.unidad || '' }), flecha]);
         if (t.estrella) val.appendChild(h('span', { clase: 'estrella', texto: '★', title: 'Mejora real' }));
-        var b = h('button', { clase: 'tarjetaProg', type: 'button', 'aria-label': t.titulo + ': ' + numTxt(t.ultimo) + ' ' + (t.unidad || '') + '. Ver gráfico' }, [
-          h('div', { clase: 'nom', texto: t.titulo }), val, h('div', { clase: 'cla', texto: t.clasif || '' }), miniSvg(t.mini)
+        var b = h('button', { clase: 'tarjetaProg', type: 'button', 'aria-label': t.titulo + ': ' + valorTarjeta(t) + ' ' + (t.unidad || '') + '. Ver gráfico' }, [
+          h('div', { clase: 'nom', texto: t.titulo }), val, h('div', { clase: 'cla', texto: t.tipo === 'semaforo' ? '' : t.clasif || '' }), miniSvg(t.mini, t.tipo)
         ]);
         b.addEventListener('click', function () { abrirGrafico(t.id, null); });
         rej.appendChild(b);
@@ -2849,58 +2917,112 @@ var Evolucion = (function () {
     });
     var lienzo = $('grafLienzo'); Evolucion.soltar3D(); vaciar(lienzo);
     var modo = $('grafModo'); vaciar(modo); modo.hidden = true;
-    var W = 340, H = 220, ml = 40, mr = 10, mt = 10, mb = 34;
+    // Cada estadística con su forma (2026-12-23): línea = tendencia semanal; puntos unidos con su valor = tests; columnas hecho/planificado = constancia;
+    // calendario = semáforo; dos paneles = forma (CTL y ATL arriba, frescura abajo). Al tocar se lee el valor.
+    var W = 340, H = d.tipo === 'doble' ? 300 : 230, ml = 38, mr = 14, mt = 16, mb = 28, DIA = 86400000;
     var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, role: 'img', 'aria-label': d.titulo });
     var todos = []; d.series.forEach(function (se) { se.pts.forEach(function (p) { todos.push(p); }); });
     if (d.plan) d.plan.forEach(function (p) { todos.push(p); });
     if (!todos.length) { lienzo.appendChild(h('div', { clase: 'suave', texto: 'No hay datos en este período.' })); $('grafLeyenda').textContent = ''; $('grafBase').textContent = d.base; return; }
     function ms(iso) { var p = iso.split('-'); return Date.UTC(+p[0], +p[1] - 1, +p[2]); }
-    var xs = todos.map(function (p) { return ms(p.x); });
-    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs); if (x1 === x0) { x0 -= 86400000 * 3; x1 += 86400000 * 3; }
-    var ys = todos.map(function (p) { return p.y; });
-    if (d.banda) { ys.push(d.banda.min); ys.push(d.banda.max); }
-    var y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
-    if (d.tipo === 'barras') y0 = Math.min(0, y0);
-    if (d.tipo === 'semaforo') { y0 = 0.5; y1 = 3.5; }
-    var pad = (y1 - y0) * 0.1 || 1; if (d.tipo !== 'semaforo' && d.tipo !== 'barras') { y0 -= pad; y1 += pad; } else if (d.tipo === 'barras') y1 += pad;
-    function X(iso) { return ml + (ms(iso) - x0) / (x1 - x0) * (W - ml - mr); }
-    function Y(v) { return mt + (1 - (v - y0) / (y1 - y0)) * (H - mt - mb); }
-    // ejes y rejilla
-    for (var i = 0; i <= 4; i++) {
-      var v = y0 + (y1 - y0) * i / 4, yy = Y(v);
-      svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: yy, y2: yy, 'class': 'eje' }));
-      if (d.tipo !== 'semaforo') { var t = s('text', { x: ml - 4, y: yy + 4, 'text-anchor': 'end', 'class': 'txt' }); t.textContent = (Math.abs(v) >= 100 ? Math.round(v) : Math.round(v * 10) / 10).toString().replace('.', ','); svg.appendChild(t); }
+    function corta(t) { var f = new Date(t); return f.getUTCDate() + ' ' + MESES[f.getUTCMonth()].slice(0, 3); }
+    function txt(x, y, t, ancla, clase) { var e = s('text', { x: x, y: y, 'text-anchor': ancla || 'middle', 'class': clase || 'txt' }); e.textContent = t; svg.appendChild(e); return e; }
+    var xs = todos.map(function (p) { return ms(p.x); }), P0 = d.series[0].pts, uni = d.unidad ? ' ' + d.unidad : '';
+    var x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs); if (x1 === x0) { x0 -= DIA * 3; x1 += DIA * 3; }
+    var marcaVis = !!d.marca && ms(d.marca.x) >= x0 && ms(d.marca.x) <= x1, tocar = [];   // tocar: { x, y (solo calendario), t }
+    function X(iso) { return ml + 8 + (ms(iso) - x0) / (x1 - x0) * (W - ml - mr - 8); }
+    /** Eje vertical con números redondos entre arriba y abajo; devuelve la función de posición. */
+    function ejeY(a, b, arriba, abajo, entero) {
+      var paso = (b - a) / 4 || 1, m = Math.pow(10, Math.floor(Math.log(paso) / Math.LN10));
+      paso = [1, 2, 2.5, 5, 10].map(function (k) { return k * m; }).filter(function (k) { return k >= paso * .999; })[0];
+      if (entero) paso = Math.max(1, Math.ceil(paso));
+      a = Math.floor(a / paso + 1e-9) * paso; b = Math.ceil(b / paso - 1e-9) * paso;
+      var y = function (v) { return arriba + (1 - (v - a) / (b - a)) * (abajo - arriba); };
+      for (var v = a; v <= b + paso / 1000; v += paso) {
+        svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: y(v), y2: y(v), 'class': 'eje' }));
+        txt(ml - 5, y(v) + 4, numTxt(Math.round(v * 100) / 100), 'end');
+      }
+      return y;
     }
-    if (d.tipo === 'semaforo') [['Verde', 1], ['Amarillo', 2], ['Rojo', 3]].forEach(function (n) { var t = s('text', { x: ml - 4, y: Y(n[1]) + 4, 'text-anchor': 'end', 'class': 'txt' }); t.textContent = n[0]; svg.appendChild(t); });
-    for (var k = 0; k <= 3; k++) {
-      var xm = x0 + (x1 - x0) * k / 3, dt = new Date(xm);
-      var tx = s('text', { x: ml + (W - ml - mr) * k / 3, y: H - 10, 'text-anchor': k === 0 ? 'start' : k === 3 ? 'end' : 'middle', 'class': 'txt' });
-      tx.textContent = dt.getUTCDate() + '-' + (dt.getUTCMonth() + 1) + '-' + String(dt.getUTCFullYear()).slice(2);
-      svg.appendChild(tx);
+    function ejeX() { for (var k = 0; k <= 3; k++) txt(ml + (W - ml - mr) * k / 3, H - 8, corta(x0 + (x1 - x0) * k / 3), k === 0 ? 'start' : k === 3 ? 'end' : 'middle'); }
+    function linea(pts, y, clase) {   // se corta en un cambio de medición: antes y después no se comparan
+      var partes = d.marca ? [pts.filter(function (p) { return p.x < d.marca.x; }), pts.filter(function (p) { return p.x >= d.marca.x; })] : [pts];
+      partes.forEach(function (q) { if (q.length > 1) svg.appendChild(s('polyline', { points: q.map(function (p) { return X(p.x).toFixed(1) + ',' + y(p.y).toFixed(1); }).join(' '), 'class': clase })); });
     }
-    if (d.banda) svg.appendChild(s('rect', { x: ml, y: Y(d.banda.max), width: W - ml - mr, height: Math.max(1, Y(d.banda.min) - Y(d.banda.max)), 'class': 'banda' }));
-    // Linea vertical punteada en el dia de un cambio de medicion (p. ej. el paso a la escala SRSS), solo si cae dentro del grafico.
-    var marcaVis = d.marca && ms(d.marca.x) >= x0 && ms(d.marca.x) <= x1;
-    if (marcaVis) svg.appendChild(s('line', { x1: X(d.marca.x), x2: X(d.marca.x), y1: mt, y2: H - mb, 'class': 'cambio' }));
-    if (d.tipo === 'barras') {
-      var ancho = Math.max(4, (W - ml - mr) / Math.max(6, d.series[0].pts.length) * 0.6);
-      if (d.plan) d.plan.forEach(function (p) { svg.appendChild(s('rect', { x: X(p.x) - ancho / 2, y: Y(p.y), width: ancho, height: Math.max(0, Y(0) - Y(p.y)), 'class': 'barraPlan' })); });
-      d.series[0].pts.forEach(function (p) { svg.appendChild(s('rect', { x: X(p.x) - ancho / 2, y: Y(p.y), width: ancho, height: Math.max(0, Y(0) - Y(p.y)), 'class': 'barra1' })); });
+    var Y, y0, y1, bajo = 0;
+    if (d.tipo === 'semaforo') {
+      // Calendario: una columna por semana y una fila por día; la letra repite el color.
+      var lun = function (t) { return t - ((new Date(t).getUTCDay() + 6) % 7) * DIA; }, l0 = lun(x0), ns = Math.round((lun(x1) - l0) / (7 * DIA)) + 1;
+      var izq = 26, lado = Math.min(28, (W - izq - 4) / ns, (H - mt - mb) / 7), porDia = {}, COL = { verde: '#3fb97a', 'verde alto': '#3fb97a', amarillo: '#e0a93b', rojo: '#e5564f' };
+      P0.forEach(function (p) { porDia[p.x] = p; });
+      for (var f = 0; f < 7; f++) {
+        txt(izq - 8, mt + f * lado + lado / 2 + 4, 'LMMJVSD'[f], 'end');
+        for (var c = 0; c < ns; c++) {
+          var t = l0 + (c * 7 + f) * DIA, p = porDia[new Date(t).toISOString().slice(0, 10)], cx = izq + c * lado, cy = mt + f * lado;
+          svg.appendChild(s('rect', { x: cx + 1, y: cy + 1, width: lado - 2, height: lado - 2, rx: 4, 'class': p ? '' : 'celda0', fill: p ? COL[p.t] || '#8a94a3' : 'none' }));
+          if (!p) continue;
+          if (lado >= 15) txt(cx + lado / 2, cy + lado / 2 + 4, p.t.charAt(0).toUpperCase(), 'middle', 'letra');
+          tocar.push({ x: cx + lado / 2, y: cy + lado / 2, t: corta(t) + ': ' + p.t });
+        }
+      }
+      for (var m = 0; m < ns; m += Math.max(1, Math.ceil(ns / 4))) txt(izq + m * lado + 1, mt + 7 * lado + 16, corta(l0 + m * 7 * DIA), 'start');
+      svg.setAttribute('viewBox', '0 0 ' + W + ' ' + Math.ceil(mt + 7 * lado + 24));
+    } else if (d.tipo === 'doble') {
+      var atl = d.series[1].pts, fr = d.frescura || [], corteY = fr.length ? 182 : H - mb;
+      var v2 = P0.concat(atl).map(function (p) { return p.y; });
+      Y = ejeY(0, Math.max.apply(null, v2) || 1, mt, corteY);
+      svg.appendChild(s('path', { d: 'M' + X(P0[0].x) + ',' + Y(0) + 'L' + P0.map(function (p) { return X(p.x).toFixed(1) + ',' + Y(p.y).toFixed(1); }).join('L') + 'L' + X(P0[P0.length - 1].x) + ',' + Y(0) + 'Z', 'class': 'area' }));
+      linea(P0, Y, 'linea'); linea(atl, Y, 'linea2');
+      var porX = {}; fr.forEach(function (p) { porX[p.x] = p.y; });
+      if (fr.length) {
+        var tope = Math.max.apply(null, fr.map(function (p) { return Math.abs(p.y); })) || 1, yf = function (v) { return 232 - v / tope * 34; };
+        txt(ml, 196, 'Frescura (TSB)', 'start');
+        var an = Math.max(1.5, (W - ml - mr) / ((x1 - x0) / DIA + 1) - 1);
+        fr.forEach(function (p) { svg.appendChild(s('rect', { x: X(p.x) - an / 2, y: Math.min(yf(0), yf(p.y)), width: an, height: Math.max(.8, Math.abs(yf(p.y) - yf(0))), 'class': p.y < 0 ? 'cansado' : 'fresco' })); });
+        svg.appendChild(s('line', { x1: ml, x2: W - mr, y1: yf(0), y2: yf(0), 'class': 'cero' }));
+        [tope, 0, -tope].forEach(function (v) { txt(ml - 5, yf(v) + 4, numTxt(Math.round(v)), 'end'); });
+      }
+      var aX = {}; atl.forEach(function (p) { aX[p.x] = p.y; });
+      P0.forEach(function (p) { tocar.push({ x: X(p.x), t: corta(ms(p.x)) + ': forma ' + numTxt(Math.round(p.y)) + ' · cansancio ' + numTxt(Math.round(aX[p.x])) + (porX[p.x] === undefined ? '' : ' · frescura ' + numTxt(Math.round(porX[p.x]))) }); });
+      ejeX();
+    } else if (d.tipo === 'barras') {
+      // Columna clara = planificadas; rellena = hechas; arriba «hechas/planificadas».
+      var plan = {}; (d.plan || []).forEach(function (p) { plan[p.x] = p.y; });
+      Y = ejeY(0, Math.max.apply(null, todos.map(function (p) { return p.y; })) || 1, mt + 6, H - mb, true);
+      var paso = (W - ml - mr) / P0.length, w = Math.min(26, paso - 4);
+      P0.forEach(function (p, i) {
+        var cx = ml + paso * (i + .5), pl = plan[p.x] || 0;
+        svg.appendChild(s('rect', { x: cx - w / 2, y: Y(pl), width: w, height: Y(0) - Y(pl), rx: 4, 'class': 'barraPlan' }));
+        if (p.y) svg.appendChild(s('rect', { x: cx - w / 2, y: Y(p.y), width: w, height: Y(0) - Y(p.y), rx: 4, 'class': 'barra1' }));
+        if (P0.length <= 13) txt(cx, Y(Math.max(pl, p.y)) - 5, p.y + '/' + pl, 'middle', 'valor');
+        if (i % Math.ceil(P0.length / 4) === 0) txt(cx, H - 8, corta(ms(p.x)));
+        tocar.push({ x: cx, t: 'Semana del ' + corta(ms(p.x)) + ': ' + p.y + ' de ' + pl + ' sesiones' });
+      });
     } else {
-      d.series.forEach(function (se, idx) {
-        if (d.tipo === 'linea' || d.tipo === 'doble') svg.appendChild(s('polyline', { points: se.pts.map(function (p) { return X(p.x).toFixed(1) + ',' + Y(p.y).toFixed(1); }).join(' '), 'class': idx === 0 ? 'linea' : 'linea2' }));
-        if (d.tipo === 'puntos' || d.tipo === 'semaforo' || d.tipo === 'linea') se.pts.forEach(function (p) {
-          var fill = d.tipo === 'semaforo' ? ({ verde: '#3fb97a', 'verde alto': '#3fb97a', amarillo: '#e0a93b', rojo: '#e5564f' }[p.t] || '#8a94a3') : null;
-          var c = s('circle', { cx: X(p.x), cy: Y(p.y), r: d.tipo === 'linea' ? 2.5 : 4.5, 'class': 'punto1' });
-          if (fill) c.setAttribute('fill', fill);
-          svg.appendChild(c);
-          if (p.e) { var st = s('text', { x: X(p.x), y: Y(p.y) - 8, 'text-anchor': 'middle', fill: '#e0a93b', 'font-size': 14 }); st.textContent = '★'; svg.appendChild(st); }
-        });
+      var ys = todos.map(function (p) { return p.y; }); if (d.banda) ys.push(d.banda.min, d.banda.max);
+      y0 = Math.min.apply(null, ys); y1 = Math.max.apply(null, ys);
+      if (d.unidad === '%' && d.id === 'wellness') { y0 = 0; y1 = 100; }   // índice: siempre 0-100
+      else { var aire = (y1 - y0) * .12 || Math.abs(y1) * .05 || 1; y0 -= aire; y1 += aire; }
+      Y = ejeY(y0, y1, mt, H - mb); ejeX();
+      if (d.banda) svg.appendChild(s('rect', { x: ml, y: Y(d.banda.max), width: W - ml - mr, height: Math.max(1, Y(d.banda.min) - Y(d.banda.max)), 'class': 'banda' }));
+      if (marcaVis) svg.appendChild(s('line', { x1: X(d.marca.x), x2: X(d.marca.x), y1: mt, y2: H - mb, 'class': 'cambio' }));
+      linea(P0, Y, d.tipo === 'puntos' ? 'union' : 'linea');
+      // Valor escrito: en los tests, todos si son pocos; si no, solo el último.
+      var ultX = -99;
+      P0.forEach(function (p, i) {
+        var fuera = !!d.banda && p.y < d.banda.min, cx = X(p.x), cy = Y(p.y); if (fuera) bajo++;
+        svg.appendChild(s('circle', { cx: cx, cy: cy, r: d.tipo === 'puntos' ? 5 : P0.length > 30 ? 2.5 : 4, 'class': fuera ? 'punto1 fuera' : 'punto1' }));
+        if (p.e) { var st = txt(cx, cy + 18, '★'); st.setAttribute('fill', '#e0a93b'); st.setAttribute('style', 'fill:#e0a93b;font-size:14px'); }
+        var esUlt = i === P0.length - 1;
+        if (esUlt || (d.tipo === 'puntos' && P0.length <= 6 && cx - ultX > 30 && X(P0[P0.length - 1].x) - cx > 30)) { txt(Math.min(cx, W - mr - 8), cy - 10, numTxt(p.y), 'middle', 'valor'); ultX = cx; }
+        tocar.push({ x: cx, t: corta(ms(p.x)) + ': ' + numTxt(p.y) + uni + (p.t && d.tipo === 'puntos' ? ' · ' + p.t : '') + (p.e ? ' · ★ mejora real' : '') });
       });
     }
     // 2D / 3D: solo el entrenador y solo si el aparato puede con el 3D.
-    var en3D = false;
-    if (estado.datos.rol === 'entrenador' && Evolucion.puede3D()) {
+    // 3D solo si hay una tercera variable (d.cruce, lo arma el servidor); si falta el dato cruzado se dice.
+    var en3D = false, cr = d.cruce, notaCr = '';
+    if (cr && !cr.pts.length) notaCr = 'Sin 3D: ' + cr.motivo + '.';
+    if (estado.datos.rol === 'entrenador' && cr && cr.pts.length && Evolucion.puede3D()) {
       en3D = graf3D; modo.hidden = false;
       [['2D', false], ['3D', true]].forEach(function (o) {
         var b = h('button', { type: 'button', texto: o[0], 'aria-pressed': o[1] === en3D ? 'true' : 'false' });
@@ -2908,12 +3030,33 @@ var Evolucion = (function () {
         modo.appendChild(b);
       });
     }
-    if (en3D) Evolucion.grafico3D(lienzo, d); else lienzo.appendChild(svg);
+    if (en3D) Evolucion.grafico3D(lienzo, d); else {
+      lienzo.appendChild(svg);
+      var lee = h('div', { clase: 'lectura', 'aria-live': 'polite', texto: 'Toca el gráfico para ver cada valor.' }), guia = null; lienzo.appendChild(lee);
+      svg.addEventListener('click', function (ev) {
+        var r = svg.getBoundingClientRect(), k = W / r.width, px = (ev.clientX - r.left) * k, py = (ev.clientY - r.top) * k, mejor = null, dm = 1e9;
+        tocar.forEach(function (q) { var dd = Math.abs(q.x - px) + (q.y === undefined ? 0 : Math.abs(q.y - py)); if (dd < dm) { dm = dd; mejor = q; } });
+        if (!mejor) return;
+        lee.textContent = mejor.t; if (guia) svg.removeChild(guia);
+        guia = mejor.y === undefined ? s('line', { x1: mejor.x, x2: mejor.x, y1: mt, y2: H - mb, 'class': 'guia' }) : s('circle', { cx: mejor.x, cy: mejor.y, r: lado / 2, 'class': 'guia' });
+        svg.appendChild(guia);
+      });
+    }
     var ley = [];
-    if (d.tipo === 'doble') ley.push('Azul: CTL (forma). Naranja: ATL (cansancio reciente).');
-    if (d.banda) ley.push(d.banda.texto + ': ' + numTxt(d.banda.min) + ' a ' + numTxt(d.banda.max) + ' ' + (d.unidad || '') + '.');
-    if (d.tipo === 'barras') ley.push(en3D ? 'Azul: sesiones hechas. Gris: sesiones planificadas.' : 'Barras: sesiones hechas. Línea punteada: sesiones planificadas.');
-    if (marcaVis) { var fm = d.marca.x.split('-'); ley.push('Línea vertical punteada (' + (+fm[2]) + '-' + (+fm[1]) + '-' + fm[0].slice(2) + '): ' + d.marca.texto + '.'); }
+    if (notaCr) ley.push(notaCr);
+    if (en3D) {
+      ley.push(cr.tipo === 'forma' ? 'Altura: ATL (cansancio reciente). Fondo: CTL (forma). Sobre el plano inclinado hay más cansancio que forma; debajo, está fresco. Semáforo del día: ● verde, ◆ amarillo, ■ rojo (gris = sin semáforo).'
+        : cr.tipo === 'series' ? 'Altura: 1RM estimado. Fondo: series hechas de este ejercicio en la semana. La línea gris de atrás es el 1RM solo, como en el 2D.'
+        : 'Altura: salto. Fondo: índice de recuperación de la semana. Franja verde: su rango normal; naranja = bajo ese rango.');
+      if (cr.pts.length < cr.total) ley.push('Faltan ' + (cr.total - cr.pts.length) + ' de ' + cr.total + ' puntos en 3D: ' + cr.motivo + '.');
+      if (cr.tipo === 'recuperacion' && d.marca) ley.push('La recuperación cambió de escala: ' + d.marca.texto + '.');
+    }
+    if (!en3D && d.tipo === 'doble') ley.push('Azul: CTL (forma). Naranja: ATL (cansancio reciente).' + (d.frescura && d.frescura.length ? ' Abajo, frescura (forma menos cansancio del día anterior): hacia arriba, fresco; hacia abajo, cansado.' : ' La frescura aparece cuando la planilla termina de construir la forma (primeras semanas).'));
+    if (!en3D && d.banda) ley.push(d.banda.texto + ': ' + numTxt(d.banda.min) + ' a ' + numTxt(d.banda.max) + ' ' + (d.unidad || '') + '.' + (bajo ? ' Naranja: bajo ese rango.' : ''));
+    if (d.tipo === 'barras') ley.push('Relleno: sesiones hechas. Fondo claro: planificadas.');
+    if (d.tipo === 'puntos' && d.mejoraSi === '↓') ley.push('En este test, menos es mejor.');
+    if (d.tipo === 'semaforo') { var cu = { Verde: 0, Amarillo: 0, Rojo: 0 }; P0.forEach(function (p) { cu[p.y === 3 ? 'Rojo' : p.y === 2 ? 'Amarillo' : 'Verde']++; }); ley.push('Cada columna es una semana. V verde: ' + cu.Verde + ' días · A amarillo: ' + cu.Amarillo + ' · R rojo: ' + cu.Rojo + '.'); }
+    if (marcaVis && !en3D) { var fm = d.marca.x.split('-'); ley.push('Línea vertical punteada (' + (+fm[2]) + '-' + (+fm[1]) + '-' + fm[0].slice(2) + '): ' + d.marca.texto + '.'); }
     if (todos.some(function (p) { return p.e; })) ley.push('★ = mejora real (supera el error de medición del test).');
     var primero = d.series[0].pts[0], ultimo = d.series[0].pts[d.series[0].pts.length - 1];
     // Si el periodo cruza un cambio de medicion, no se resta el primero del ultimo: solo se muestra el ultimo valor.
@@ -2926,7 +3069,7 @@ var Evolucion = (function () {
       ng.appendChild(h('small', { texto: cruza ? 'último: ' + numTxt(ultimo.y) + ' ' + (d.unidad || '') : 'desde el ' + (+fp[2]) + ' ' + MESES[+fp[1] - 1].slice(0, 3) + ' · último: ' + numTxt(ultimo.y) + ' ' + (d.unidad || '') }));
       ng.hidden = false;
     }
-    if (primero && ultimo && d.series[0].pts.length > 1 && d.tipo !== 'semaforo' && !cruza) ley.push('Primer valor del período: ' + numTxt(primero.y) + ' · último: ' + numTxt(ultimo.y) + ' ' + (d.unidad || '') + '.');
+    if (primero && ultimo && d.series[0].pts.length > 1 && (d.tipo === 'linea' || d.tipo === 'puntos') && !cruza) ley.push('Primer valor del período: ' + numTxt(primero.y) + ' · último: ' + numTxt(ultimo.y) + ' ' + (d.unidad || '') + '.');
     $('grafLeyenda').textContent = ley.join(' ');
     $('grafBase').textContent = d.base ? 'Por qué esta ventana: ' + d.base : '';
   }
