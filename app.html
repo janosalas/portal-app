@@ -311,6 +311,10 @@
   /* Partes de la sesión (activación, desarrollo principal, vuelta a la calma): mismo color, separadas por recuadro y título */
   .parte { --tono: var(--acento); margin: 22px 0; padding: 0 10px 8px; border: 1px solid var(--borde); border-left: 5px solid var(--tono); border-radius: 16px; background: color-mix(in srgb, var(--tono) 9%, transparent); }
   .parte h3 { margin: 0 -10px 4px; padding: 10px 12px; font-size: 15px; text-align: left; color: var(--tono); border-bottom: 1px solid var(--borde); } .parte h3 + .ejercicio { border-top: 0; }
+  .fresco { margin-top: 8px; padding: 10px 0 4px; border-top: 1px dashed var(--borde); } .fresco .nombre { font-weight: 600; } .fresco .detalle { color: var(--suave); font-size: 14px; } .fresco .altura { font-size: 26px; font-weight: 700; } .fresco .masSerie { width: 100%; margin: 8px 0 0; }
+  .salto button[hidden] { display: none; }
+  .salto canvas { display: block; width: 100%; height: 42vh; object-fit: contain; background: #0a0f16; border-radius: 12px; touch-action: manipulation; } .salto video[hidden], .salto canvas[hidden], .salto input[hidden] { display: none; }
+  .salto.velo > button { width: 100%; min-height: 48px; margin-top: 10px; color: var(--texto); } .repsVel > button { width: 100%; margin-top: 10px; } .repsVel .escala button small { display: block; font-weight: 400; } .velo .filaHora input { width: 90px; text-align: center; }
   /* Sesión bloqueada, reloj, encuesta y medidor de salto (2026-12-23) */
   .porComenzar { margin-top: 14px; padding: 12px; border: 1px dashed var(--borde); border-radius: 14px; opacity: .55; filter: grayscale(1); }
   .porComenzar .filaEj { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
@@ -2405,6 +2409,13 @@ var Evolucion = (function () {
             b.addEventListener('click', function () { cerrar(); f(); }); l.appendChild(b);
           };
           op('Medir salto', 'Con un video en cámara lenta', function () { elegirFoto(medirSalto, 'video/quicktime,video/mp4,.mov,.mp4', true); });
+          if (refs.vmp.tagName) op('Medir velocidad', 'VMP siguiendo el disco de la barra', function () {
+            medirVelocidad(dato(e.ejercicio) + ' · serie ' + n, function (x) {
+              refs.vmp.value = String(x).replace('.', ',');
+              if (tabla.classList.contains('ocultoExtra')) bm.click();
+              refs.vmp.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+          });
           op('Enviar al chat', 'Foto o video de esta serie', function () {
             elegirFoto(function (file) {
               chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
@@ -3317,6 +3328,8 @@ var Evolucion = (function () {
         secc.appendChild(pintarAmrap(m, s.ejercicios.slice(i, j), filasSerie, i + 1));
         i = j;
       }
+      var act = caja.querySelectorAll('.parte.activacion');   // después del último ejercicio de activación
+      if (act.length && !futuro()) saltoFresco(d, act[act.length - 1]);
       avance.filas = avance.filas.concat(filasSerie);
       if (s.ejercicios.length && !soloMirar() && !futuro()) {
         var bg = h('button', { clase: 'primario', type: 'button', texto: 'Guardar series' });
@@ -3861,7 +3874,30 @@ var Evolucion = (function () {
     };
     return buscar(0).catch(function () { return 0; });
   }
-  function medirSalto(file) {
+  /** «Salto en fresco»: hasta 3 saltos tras la activación y su promedio, como referencia de la sesión. */
+  function saltoFresco(d, donde) {
+    var ref = estado.ref, caja = h('div', { clase: 'fresco' }), uno = function (x) { return Number(x).toFixed(1).replace('.', ','); }; donde.appendChild(caja);
+    var guardar = function (l, fps) {
+      conCarga('Guardando…', llamar('portalGuardarSaltos', estado.token, ref, d.fecha, l, fps)).then(function (r) { if (!revisar(r)) return; d.fresco = r.fresco; pintar(); },
+        function () { aviso('Sin conexión. No se guardó el salto; intenta de nuevo.', 'error'); });
+    };
+    var pintar = function () {
+      var q = d.fresco, l = q ? q.saltos : [];
+      vaciar(caja); caja.appendChild(h('div', { clase: 'nombre', texto: 'Salto en fresco' }));
+      if (!q) { caja.appendChild(h('div', { clase: 'detalle', texto: 'Cargando…' })); return; }
+      caja.appendChild(h('div', { clase: 'detalle', texto: l.length ? l.map(uno).join(' · ') + ' cm' : 'Al terminar la activación: hasta 3 saltos en cámara lenta.' }));
+      if (l.length) caja.appendChild(h('div', { clase: 'altura', texto: uno(q.prom) + ' cm' }));
+      if (q.antes) caja.appendChild(h('div', { clase: 'detalle', texto: 'Anterior (' + fechaCorta(q.antes.fecha) + '): ' + uno(q.antes.prom) + ' cm' + (l.length ? ' · hoy ' + (q.prom >= q.antes.prom ? '+' : '−') + uno(Math.abs(q.prom - q.antes.prom)) + ' cm' : '') }));
+      if (l.length && q.fps && q.fps < 100) caja.appendChild(h('div', { clase: 'detalle', texto: 'Medido a ' + q.fps + ' cuadros por segundo: poca precisión.' }));
+      if (soloMirar()) return;
+      if (l.length < 3) { var b = h('button', { type: 'button', clase: 'masSerie', texto: l.length ? '+ Salto' : 'Medir salto' }); b.addEventListener('click', function () { elegirFoto(function (f) { medirSalto(f, function (cm, fps) { guardar(l.concat(cm), l.length && q.fps ? Math.min(q.fps, fps) : fps); }); }, 'video/quicktime,video/mp4,.mov,.mp4', true); }); caja.appendChild(b); }
+      if (l.length) { var x = h('button', { type: 'button', clase: 'enlace', texto: 'Quitar el último' }); x.addEventListener('click', function () { guardar(l.slice(0, -1), q.fps); }); caja.appendChild(x); }
+    };
+    pintar();
+    if (!d.fresco) llamar('portalSaltosDia', estado.token, ref, d.fecha).then(function (r) { if (r && r.ok) { d.fresco = r.fresco; pintar(); } else vaciar(caja); }, function () { vaciar(caja); });
+  }
+  /** alUsar(cm, fps): si viene, aparece «Usar este salto». */
+  function medirSalto(file, alUsar) {
     var url = URL.createObjectURL(file), fpsV = 0, fpsG = 0, k = 0, total = 0, marca = { d: null, a: null };
     var v = h('video', { playsinline: '', muted: '', preload: 'auto' }); v.muted = true;
     // El iPhone deja el video en negro hasta que se reproduce una vez.
@@ -3873,18 +3909,21 @@ var Evolucion = (function () {
     var bD = h('button', { type: 'button', texto: 'Despegue' }), bA = h('button', { type: 'button', texto: 'Aterrizaje' });
     var pregunta = h('div', { clase: 'pregunta' }, [h('strong', { texto: '¿El salto se ve en cámara lenta en este video?' }), fpsSel]); pregunta.hidden = true;
     var caja = h('div', { clase: 'salto', role: 'dialog', 'aria-label': 'Medir salto' }, [h('div', { clase: 'arriba' }, [h('strong', { texto: 'Medir salto' }), equis]), v, toca, r, pasos, h('div', { clase: 'marcas' }, [bD, bA]), alt, det, pregunta, info]);
+    var usar = h('button', { type: 'button', clase: 'primario verde', texto: 'Usar este salto' }), cmU = 0; usar.hidden = true;
+    caja.insertBefore(usar, det); usar.addEventListener('click', function () { var cm = cmU; equis.click(); alUsar(cm, fpsG); });
     var ir = function (n) { if (!total) return; k = Math.max(0, Math.min(total - 1, n)); r.value = String(k); v.currentTime = (k + 0.5) / fpsV; };
     var pintar = function () {
       bD.textContent = marca.d === null ? 'Marcar despegue' : 'Despegue: ' + marca.d; bA.textContent = marca.a === null ? 'Marcar aterrizaje' : 'Aterrizaje: ' + marca.a;
       bD.classList.toggle('puesta', marca.d !== null); bA.classList.toggle('puesta', marca.a !== null);
-      alt.textContent = ''; det.textContent = 'Despegue: primer cuadro con los pies en el aire. Aterrizaje: primer cuadro en que tocan el suelo.';
+      usar.hidden = true; alt.textContent = ''; det.textContent = 'Despegue: primer cuadro con los pies en el aire. Aterrizaje: primer cuadro en que tocan el suelo.';
       if (marca.d === null || marca.a === null) return;
       if (marca.a <= marca.d) { det.textContent = 'El aterrizaje debe ir después del despegue.'; return; }
       if (!fpsG) { det.textContent = 'Responde si se ve en cámara lenta.'; return; }
       var n = marca.a - marca.d, cm = saltoAltura(n, fpsG), uno = function (x) { return x.toFixed(1).replace('.', ','); };
       if (cm < 5 || cm > 80) { alt.textContent = uno(cm) + ' cm'; det.textContent = 'Es un valor raro: revisa las marcas y los cuadros por segundo.'; return; }
       alt.textContent = uno(cm) + ' cm';
-      det.textContent = 'Vuelo: ' + Math.round(n / fpsG * 1000) + ' ms. Equivocarse en 1 cuadro cambia ' + uno(saltoAltura(n + 1, fpsG) - cm) + ' cm. Todavía no se guarda.';
+      det.textContent = 'Vuelo: ' + Math.round(n / fpsG * 1000) + ' ms. Equivocarse en 1 cuadro cambia ' + uno(saltoAltura(n + 1, fpsG) - cm) + ' cm.' + (alUsar ? '' : ' Aquí no se guarda: para guardarlo, usa «Salto en fresco» en la activación.');
+      if (alUsar) { cmU = Math.round(cm * 10) / 10; usar.hidden = false; }
     };
     [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].forEach(function (x) { var b = h('button', { type: 'button', texto: x[1], 'aria-label': x[1] + ' cuadros' }); b.addEventListener('click', function () { v.pause(); ir(k + x[0]); }); pasos.appendChild(b); });
     // Se usa cuánto se estiró el tiempo (240 grabados y vistos a 30 = 8 veces), no los cuadros: el celular puede haber botado algunos.
@@ -3906,6 +3945,158 @@ var Evolucion = (function () {
         (leido && leido < 100 ? ' No es el original en cámara lenta: el iPhone pudo achicarlo al elegirlo. Para probar con el original, guárdalo en la app Archivos y elígelo desde ahí.' : '');
       pintar(); despertar();
     }, function () { info.textContent = 'Este celular no pudo abrir el video.'; });
+  }
+  /* ---- Velocidad de la barra (VMP): graba cuadros en gris desde la cámara, sigue el disco y calcula cada repetición ---- */
+  /**
+   * Sigue el disco. cuadros = [Uint8Array w*h]; parte del cuadro k0 con el disco en (cx, cy) y radio r, y avanza hacia adelante y atrás.
+   * Devuelve [{x, y, c}] por cuadro (c = parecido con el disco marcado, de -1 a 1; bajo 0,5 = perdido).
+   */
+  function vmpSeguir(cuadros, w, h, k0, cx, cy, r) {
+    var paso = Math.max(1, Math.round(r / 9)), pts = [], i, j;
+    for (j = -r * 1.15; j <= r * 1.15; j += paso) for (i = -r * 1.15; i <= r * 1.15; i += paso) if (i * i + j * j <= r * r * 1.32) pts.push([Math.round(i), Math.round(j)]);
+    var N = pts.length;
+    var leer = function (f, x, y) {   // muestra normalizada (media 0, largo 1); fuera del cuadro se repite el borde
+      var a = new Float32Array(N), s = 0, q = 0, n;
+      for (n = 0; n < N; n++) { var X = x + pts[n][0], Y = y + pts[n][1]; X = X < 0 ? 0 : X >= w ? w - 1 : X; Y = Y < 0 ? 0 : Y >= h ? h - 1 : Y; a[n] = f[Y * w + X]; s += a[n]; }
+      s /= N; for (n = 0; n < N; n++) { a[n] -= s; q += a[n] * a[n]; }
+      q = Math.sqrt(q) || 1; for (n = 0; n < N; n++) a[n] /= q;
+      return a;
+    };
+    var base = leer(cuadros[k0], Math.round(cx), Math.round(cy)), sal = new Array(cuadros.length);
+    sal[k0] = { x: Math.round(cx), y: Math.round(cy), c: 1 };
+    var andar = function (d) {
+      var ref = base, ant = sal[k0], vx = 0, vy = 0;
+      for (var k = k0 + d; k >= 0 && k < cuadros.length; k += d) {
+        var f = cuadros[k], ox = Math.round(ant.x + vx), oy = Math.round(ant.y + vy), memo = {}, mx = ox, my = oy, mc = -2, x, y;
+        var val = function (X, Y) {
+          var kk = X + ',' + Y; if (kk in memo) return memo[kk];
+          var a = leer(f, X, Y), s = 0, t = 0; for (var n = 0; n < N; n++) { s += a[n] * base[n]; t += a[n] * ref[n]; }
+          return (memo[kk] = Math.max(s, 0.5 * s + 0.5 * t));   // el disco marcado manda; el cuadro anterior ayuda si gira o cambia la luz
+        };
+        var prueba = function (X, Y) { var c = val(X, Y); if (c > mc) { mc = c; mx = X; my = Y; } };
+        for (y = -12; y <= 12; y += 2) for (x = -6; x <= 6; x += 2) prueba(ox + x, oy + y);
+        var gx = mx, gy = my; for (y = -1; y <= 1; y++) for (x = -1; x <= 1; x++) prueba(gx + x, gy + y);
+        var sub = function (a, b, c) { var q = a - 2 * b + c; return q < 0 ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / q)) : 0; };   // entre píxeles
+        var p = { x: mx + sub(val(mx - 1, my), mc, val(mx + 1, my)), y: my + sub(val(mx, my - 1), mc, val(mx, my + 1)), c: mc };
+        vx = p.x - ant.x; vy = p.y - ant.y; ant = p; sal[k] = p;
+        if (mc > 0.6) ref = leer(f, mx, my);
+      }
+    };
+    andar(1); andar(-1);
+    return sal;
+  }
+  /**
+   * Repeticiones: t = segundos, alt = altura en metros (arriba positivo). Fase de subida = velocidad mayor que 0,03 m/s alrededor de cada pico.
+   * vmp = velocidad media de la fase propulsiva (hasta que la barra frena más que la gravedad, -9,81 m/s²); vm = media de toda la subida.
+   */
+  function vmpReps(t, alt) {
+    var n = t.length, v = new Float64Array(n), a = new Float64Array(n), k, j;
+    var vent = Math.max(0.045, 2.2 * (t[n - 1] - t[0]) / (n - 1));   // con pocos cuadros por segundo, al menos 2 a cada lado
+    // Ajuste de una parábola a ±0,045 s alrededor de cada cuadro: da velocidad y aceleración sin el temblor del seguimiento.
+    for (k = 0; k < n; k++) {
+      var i0 = k, i1 = k; while (i0 > 0 && t[k] - t[i0 - 1] <= vent) i0--; while (i1 < n - 1 && t[i1 + 1] - t[k] <= vent) i1++;
+      var s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, y0 = 0, y1 = 0, y2 = 0;
+      for (j = i0; j <= i1; j++) { var d = t[j] - t[k], q = d * d, y = alt[j] - alt[k]; s0++; s1 += d; s2 += q; s3 += q * d; s4 += q * q; y0 += y; y1 += y * d; y2 += y * q; }
+      var D = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2);
+      if (s0 < 4 || Math.abs(D) < 1e-18) { v[k] = k ? v[k - 1] : 0; continue; }
+      v[k] = (s0 * (y1 * s4 - s3 * y2) - y0 * (s1 * s4 - s3 * s2) + s2 * (s1 * y2 - y1 * s2)) / D;
+      a[k] = 2 * (s0 * (s2 * y2 - y1 * s3) - s1 * (s1 * y2 - y1 * s2) + y0 * (s1 * s3 - s2 * s2)) / D;
+    }
+    var reps = [];
+    for (k = 0; k < n; k++) {
+      if (v[k] <= 0.03) continue;
+      var ini = k, pico = k; while (k < n - 1 && v[k + 1] > 0.03) { k++; if (v[k] > v[pico]) pico = k; }
+      if (alt[k] - alt[ini] < 0.12 || t[k] - t[ini] < 0.15) continue;
+      var fin = k; for (j = pico + 1; j <= k; j++) if (a[j] < -9.81) { fin = j; break; }
+      reps.push({ i: ini, f: k, rec: alt[k] - alt[ini], vm: (alt[k] - alt[ini]) / (t[k] - t[ini]), vmp: (alt[fin] - alt[ini]) / (t[fin] - t[ini]), pico: v[pico] });
+    }
+    var may = reps.reduce(function (m, x) { return Math.max(m, x.rec); }, 0);
+    return reps.filter(function (x) { return x.rec >= may / 2; });   // sacar la barra del soporte o acomodarse no es una repetición
+  }
+  /** «Medir velocidad»: alUsar(vmp) recibe la mejor repetición (o la que se toque), en m/s. Nada se envía: el video no sale del celular. */
+  function medirVelocidad(titulo, alUsar) {
+    var MAXS = 40, LADO = 360, dos = function (x) { return x.toFixed(2).replace('.', ','); };
+    var no = function () { aviso('No pude abrir la cámara desde esta página.', 'error'); window.scrollTo(0, 0); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || !window.HTMLVideoElement.prototype.requestVideoFrameCallback) { no(); return; }
+    var w = 0, hh = 0, cuadros = [], tiempos = [], k = 0, disco = null, pista = null, kD = 0, corriente = null, grabando = false, vivo = true;
+    var v = h('video', { playsinline: '', muted: '' }); v.muted = true;
+    var c = h('canvas'), cx = c.getContext('2d', { willReadFrequently: true }); c.hidden = true;
+    var info = h('div', { clase: 'suave', role: 'status' }), res = h('div', { clase: 'repsVel' }), equis = h('button', { type: 'button', texto: '✕', 'aria-label': 'Cerrar' });
+    var bG = h('button', { type: 'button', clase: 'primario verde', texto: 'Grabar' }), bC = h('button', { type: 'button', clase: 'primario verde', texto: 'Calcular velocidad' }), bO = h('button', { type: 'button', clase: 'otraVez', texto: 'Grabar de nuevo' }), bM = h('button', { type: 'button', clase: 'otraVez', texto: 'Marcar el disco de nuevo' });
+    var r = h('input', { type: 'range', min: '0', max: '0', step: '1', 'aria-label': 'Cuadro del video' }), tam = h('input', { type: 'range', min: '8', max: '120', step: '1', 'aria-label': 'Tamaño del círculo' });
+    var diam = h('input', { type: 'text', inputmode: 'decimal', maxlength: '5', 'aria-label': 'Diámetro del disco en cm' }); diam.value = '45';
+    var marcar = h('div', {}, [h('label', { clase: 'suave', texto: 'Tamaño del círculo' }), tam, h('div', { clase: 'filaHora' }, [h('span', { texto: 'Diámetro del disco (cm)' }), diam])]);
+    var caja = h('div', { clase: 'salto velo', role: 'dialog', 'aria-label': 'Medir velocidad' }, [h('div', { clase: 'arriba' }, [h('strong', { texto: 'Velocidad · ' + titulo }), equis]), v, c, r, marcar, info, bG, bC, res, bM, bO]);
+    var apagar = function () { if (corriente) corriente.getTracks().forEach(function (x) { x.stop(); }); corriente = null; v.srcObject = null; };
+    var ver = function (que) { v.hidden = que !== 'camara'; c.hidden = que === 'camara'; r.hidden = que === 'camara'; marcar.hidden = que !== 'marcar'; bC.hidden = que !== 'marcar'; bO.hidden = que === 'camara'; bM.hidden = que !== 'lista'; bG.hidden = que !== 'camara'; if (que !== 'lista') vaciar(res); };
+    var img = null;
+    var pintar = function () {
+      var g = cuadros[k], d = img.data; for (var i = 0, j = 0; i < g.length; i++, j += 4) { d[j] = d[j + 1] = d[j + 2] = g[i]; d[j + 3] = 255; }
+      cx.putImageData(img, 0, 0);
+      var p = pista ? pista[k] : k === kD ? disco : null; if (!p) return;
+      cx.strokeStyle = pista && p.c < 0.5 ? '#ff5d5d' : '#5dff9b'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(p.x, p.y, disco.r, 0, 7); cx.stroke();
+      cx.beginPath(); cx.moveTo(p.x - 4, p.y); cx.lineTo(p.x + 4, p.y); cx.moveTo(p.x, p.y - 4); cx.lineTo(p.x, p.y + 4); cx.stroke();
+    };
+    var camara = function () {
+      cuadros = []; tiempos = []; pista = null; disco = null; ver('camara'); bG.textContent = 'Grabar'; bG.disabled = true;
+      info.textContent = 'Celular fijo, de costado, a la altura media del recorrido. El disco completo debe verse siempre.';
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 1280 }, height: { ideal: 720 }, frameRate: { ideal: 60 } } }).then(function (s) {
+        if (!vivo) { s.getTracks().forEach(function (x) { x.stop(); }); return; }
+        corriente = s; v.srcObject = s; var q = v.play(); if (q && q.catch) q.catch(function () {}); bG.disabled = false;
+      }, function () { equis.click(); no(); });
+    };
+    var cuadro = function (ahora, m) {
+      if (!grabando) return;
+      if (!w || c.width !== w) { var e = LADO / Math.max(v.videoWidth, v.videoHeight); w = c.width = Math.round(v.videoWidth * e); hh = c.height = Math.round(v.videoHeight * e); img = cx.createImageData(w, hh); }
+      cx.drawImage(v, 0, 0, w, hh);
+      var d = cx.getImageData(0, 0, w, hh).data, g = new Uint8Array(w * hh); for (var i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8;
+      cuadros.push(g); tiempos.push([m.captureTime, m.mediaTime * 1000, ahora]);
+      var s = (ahora - tiempos[0][2]) / 1000; bG.textContent = 'Detener · ' + Math.floor(s) + ' s';
+      if (s >= MAXS) { detener(); return; }
+      v.requestVideoFrameCallback(cuadro);
+    };
+    var detener = function () {
+      grabando = false; apagar();
+      if (cuadros.length < 20) { aviso('El video quedó muy corto.', 'error'); camara(); return; }
+      // Reloj de los cuadros: el de la cámara si avanza siempre; si no, el del video; si no, el de la página.
+      var cual = [0, 1, 2].filter(function (q) { return tiempos.every(function (x, i) { return typeof x[q] === 'number' && isFinite(x[q]) && (!i || x[q] > tiempos[i - 1][q]); }); })[0];
+      if (cual === undefined) cual = 2;
+      var t0 = tiempos[0][cual]; tiempos = tiempos.map(function (x) { return (x[cual] - t0) / 1000; });
+      k = 0; r.max = String(cuadros.length - 1); r.value = '0'; tam.value = String(Math.round(LADO * 0.11)); ver('marcar'); bC.disabled = true; pintar();
+      info.textContent = 'Toca el centro del disco y ajusta el círculo a su borde. ' + fps() + ' cuadros por segundo.';
+    };
+    var fps = function () { return Math.round((cuadros.length - 1) / tiempos[tiempos.length - 1]); };
+    var calcular = function () {
+      var cm = Number(String(diam.value).replace(',', '.')); if (!(cm >= 10 && cm <= 60)) { aviso('El diámetro del disco debe estar entre 10 y 60 cm.', 'error'); info.textContent = 'El diámetro del disco debe estar entre 10 y 60 cm.'; return; }
+      bC.disabled = true; info.textContent = 'Siguiendo el disco…';
+      setTimeout(function () {
+        pista = vmpSeguir(cuadros, w, hh, kD, disco.x, disco.y, disco.r); bC.disabled = false;
+        var m = cm / 100 / (2 * disco.r), reps = vmpReps(tiempos, pista.map(function (p) { return -p.y * m; })), f = fps(); ver('lista'); pintar();
+        var perdido = reps.some(function (x) { for (var i = x.i; i <= x.f; i++) if (pista[i].c < 0.5) return true; return false; });
+        if (!reps.length || perdido) { info.textContent = (perdido ? 'Se perdió el disco en una repetición' : 'No encontré repeticiones') + ': no se puede usar. Mueve la barra para revisar y graba de nuevo con más luz y el disco completo a la vista.'; return; }
+        var mejor = 0; reps.forEach(function (x, i) { if (x.vmp > reps[mejor].vmp) mejor = i; });
+        var elegida = mejor, usar = h('button', { type: 'button', clase: 'primario verde' }), bs = reps.map(function (x, i) {
+          var b = h('button', { type: 'button', texto: (i + 1) + ': ' + dos(x.vmp) }, [h('small', { texto: Math.round(x.rec * 100) + ' cm' })]);
+          b.addEventListener('click', function () { elegida = i; k = Math.round((x.i + x.f) / 2); r.value = String(k); pintar(); marca(); }); return b;
+        });
+        var marca = function () { bs.forEach(function (b, i) { b.setAttribute('aria-pressed', i === elegida ? 'true' : 'false'); }); usar.textContent = 'Usar ' + dos(reps[elegida].vmp) + ' m/s'; };
+        res.appendChild(h('div', { clase: 'escala tres' }, bs)); res.appendChild(usar); marca();
+        usar.addEventListener('click', function () { var x = reps[elegida].vmp; equis.click(); alUsar(Math.round(x * 100) / 100); });
+        info.textContent = 'VMP de cada repetición en m/s y su recorrido. Mueve la barra y revisa que el círculo siga al disco.' + (reps.length > 1 ? ' Pérdida de velocidad: ' + Math.max(0, Math.round((1 - reps[reps.length - 1].vmp / reps[mejor].vmp) * 100)) + ' %.' : '') + (f < 50 ? ' Llegaron solo ' + f + ' cuadros por segundo: es menos preciso.' : '');
+      }, 30);
+    };
+    bG.addEventListener('click', function () { if (grabando) { detener(); return; } w = 0; cuadros = []; tiempos = []; grabando = true; bG.textContent = 'Detener · 0 s'; v.requestVideoFrameCallback(cuadro); });
+    bC.addEventListener('click', calcular); bO.addEventListener('click', camara);
+    bM.addEventListener('click', function () { pista = null; ver('marcar'); info.textContent = 'Elige un cuadro donde el disco se vea bien, toca su centro y ajusta el círculo a su borde.'; pintar(); });
+    r.addEventListener('input', function () { k = Number(r.value); pintar(); });
+    tam.addEventListener('input', function () { if (disco) { disco.r = Number(tam.value); k = kD; r.value = String(k); pintar(); } });
+    c.addEventListener('click', function (ev) {
+      if (marcar.hidden) return;
+      var b = c.getBoundingClientRect(), e = Math.min(b.width / w, b.height / hh);   // object-fit: contain
+      disco = { x: (ev.clientX - b.left - (b.width - w * e) / 2) / e, y: (ev.clientY - b.top - (b.height - hh * e) / 2) / e, r: Number(tam.value) }; kD = k; bC.disabled = false; pintar();
+    });
+    equis.addEventListener('click', function () { vivo = false; grabando = false; apagar(); cuadros = []; if (caja.parentNode) caja.parentNode.removeChild(caja); });
+    document.body.appendChild(caja); camara();
   }
   /** Prueba del entrenador: cuántos cuadros por segundo da la cámara a la página y si enciende el flash (para medir pulso más adelante). */
   function probarCamara() {
