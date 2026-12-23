@@ -308,6 +308,9 @@
   .ejercicio .cabeza { display: flex; gap: 10px; align-items: flex-start; }
   .circulo { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--borde); display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; color: var(--suave); }
   .circulo.listo { background: var(--luz), var(--acento); border: 1px solid rgba(255, 255, 255, .22); box-shadow: var(--canto); color: var(--acento-texto); }
+  /* Partes de la sesión (activación, desarrollo principal, vuelta a la calma): mismo color, separadas por recuadro y título */
+  .parte { --tono: var(--acento); margin: 22px 0; padding: 0 10px 8px; border: 1px solid var(--borde); border-left: 5px solid var(--tono); border-radius: 16px; background: color-mix(in srgb, var(--tono) 9%, transparent); }
+  .parte h3 { margin: 0 -10px 4px; padding: 10px 12px; font-size: 15px; text-align: left; color: var(--tono); border-bottom: 1px solid var(--borde); } .parte h3 + .ejercicio { border-top: 0; }
   /* Sesión bloqueada, reloj, encuesta y medidor de salto (2026-12-23) */
   .porComenzar { margin-top: 14px; padding: 12px; border: 1px dashed var(--borde); border-radius: 14px; opacity: .55; filter: grayscale(1); }
   .porComenzar .filaEj { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
@@ -318,9 +321,10 @@
   .cuadros input { width: 50px; min-height: 48px; padding: 6px 2px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; } .duraTxt { text-align: right; }
   .cuales label { display: flex; align-items: center; gap: 10px; min-height: 44px; } .cuales input { width: 22px; height: 22px; flex: none; }
   .descCaja .cierre strong { padding: 0; } .descCaja .cierre button.primario { opacity: 1; }
-  .salto { position: fixed; inset: 0; z-index: 120; box-sizing: border-box; overflow-y: auto; padding: 12px 14px 28px; background: #000; color: var(--texto); }
+  .salto { position: fixed; inset: 0; z-index: 120; box-sizing: border-box; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 14px 28px; background: #000; color: var(--texto); }
   .salto .arriba { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .salto .arriba button { width: 44px; height: 44px; padding: 0; }
-  .salto video { display: block; width: 100%; height: 50vh; object-fit: contain; background: #0a0f16; border-radius: 12px; } .salto input[type=range] { width: 100%; min-height: 44px; }
+  .salto video { display: block; width: 100%; height: 42vh; object-fit: contain; background: #0a0f16; border-radius: 12px; } .salto input[type=range] { width: 100%; min-height: 44px; }
+  .salto .tocaVideo { width: 100%; min-height: 48px; margin-top: 8px; color: var(--texto); } .salto .tocaVideo[hidden] { display: none; }
   .salto .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .salto .marcas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .salto .pasos button, .salto .marcas button { min-height: 48px; color: var(--texto); }
   .salto button { background: var(--cristal); border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px; box-shadow: var(--canto); }
   .salto .marcas button.puesta { border: 2px solid var(--ok); } .salto .altura { text-align: center; font-size: 34px; font-weight: 700; margin-top: 12px; }
@@ -2400,7 +2404,7 @@ var Evolucion = (function () {
             var b = h('button', { type: 'button' }, [h('span', { texto: t }, [h('small', { texto: det })])]);
             b.addEventListener('click', function () { cerrar(); f(); }); l.appendChild(b);
           };
-          op('Medir salto', 'Con un video en cámara lenta', function () { elegirFoto(medirSalto, 'video/*'); });
+          op('Medir salto', 'Con un video en cámara lenta', function () { elegirFoto(medirSalto, 'video/quicktime,video/mp4,.mov,.mp4', true); });
           op('Enviar al chat', 'Foto o video de esta serie', function () {
             elegirFoto(function (file) {
               chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
@@ -3220,6 +3224,13 @@ var Evolucion = (function () {
     }
   }
 
+  /** Recuadro con título para cada parte de la sesión (columna «Bloque» del plan). Sin bloque: los ejercicios van sueltos. */
+  function seccionBloque(txt, caja) {
+    if (!txt) return caja;
+    var t = txt.toLowerCase(), k = /activ|calent/.test(t) ? 'activacion' : /princip/.test(t) ? 'principal' : /calma/.test(t) ? 'calma' : 'otro';
+    var x = h('section', { clase: 'parte ' + k }, [h('h3', { texto: { activacion: 'Activación', principal: 'Desarrollo principal', calma: 'Vuelta a la calma' }[k] || txt })]);
+    caja.appendChild(x); return x;
+  }
   function pintarDia(d) {
     $('fechaTxt').textContent = fechaCorta(d.fecha);
     pintarSemana(d.semanaDias, d.fecha);
@@ -3297,11 +3308,13 @@ var Evolucion = (function () {
       }
       var filasSerie = [];
       // Ejercicios seguidos con la misma nota «AMRAP de N min» van juntos en un bloque (vueltas + reps extra + kg de cada uno).
+      var secc = caja, secTxt = null;
       for (var i = 0; i < s.ejercicios.length; ) {
+        if (dato(s.ejercicios[i].bloque).trim() !== secTxt) { secTxt = dato(s.ejercicios[i].bloque).trim(); secc = seccionBloque(secTxt, caja); }
         var m = amrapDe(s.ejercicios[i]), j = i + 1;
-        if (!m) { caja.appendChild(pintarEjercicio(s.ejercicios[i], filasSerie, i + 1)); i++; continue; }
-        while (j < s.ejercicios.length && amrapDe(s.ejercicios[j]) === m) j++;
-        caja.appendChild(pintarAmrap(m, s.ejercicios.slice(i, j), filasSerie, i + 1));
+        if (!m) { secc.appendChild(pintarEjercicio(s.ejercicios[i], filasSerie, i + 1)); i++; continue; }
+        while (j < s.ejercicios.length && amrapDe(s.ejercicios[j]) === m && dato(s.ejercicios[j].bloque).trim() === secTxt) j++;
+        secc.appendChild(pintarAmrap(m, s.ejercicios.slice(i, j), filasSerie, i + 1));
         i = j;
       }
       avance.filas = avance.filas.concat(filasSerie);
@@ -3850,13 +3863,16 @@ var Evolucion = (function () {
   }
   function medirSalto(file) {
     var url = URL.createObjectURL(file), fpsV = 0, fpsG = 0, k = 0, total = 0, marca = { d: null, a: null };
-    var v = h('video', { playsinline: '', preload: 'auto' }); v.muted = true;
+    var v = h('video', { playsinline: '', muted: '', preload: 'auto' }); v.muted = true;
+    // El iPhone deja el video en negro hasta que se reproduce una vez.
+    var despertar = function () { var q = v.play(), fin = function () { v.pause(); ir(k); }; if (q && q.then) q.then(function () { toca.hidden = true; fin(); }, function () { toca.hidden = false; }); else fin(); };
+    var toca = h('button', { type: 'button', clase: 'tocaVideo', texto: 'Toca aquí para ver el video' }); toca.hidden = true; toca.addEventListener('click', despertar);
     var r = h('input', { type: 'range', min: '0', max: '0', step: '1', 'aria-label': 'Cuadro del video' }); r.value = '0';
     var info = h('div', { clase: 'suave', texto: 'Leyendo el video…' }), alt = h('div', { clase: 'altura', role: 'status' }), det = h('div', { clase: 'suave' });
-    var equis = h('button', { type: 'button', texto: '✕', 'aria-label': 'Cerrar' }), pasos = h('div', { clase: 'pasos' }), fpsSel = h('div', { clase: 'escala' });
+    var equis = h('button', { type: 'button', texto: '✕', 'aria-label': 'Cerrar' }), pasos = h('div', { clase: 'pasos' }), fpsSel = h('div', { clase: 'escala tres' });
     var bD = h('button', { type: 'button', texto: 'Despegue' }), bA = h('button', { type: 'button', texto: 'Aterrizaje' });
-    var pregunta = h('div', { clase: 'pregunta' }, [h('strong', { texto: '¿A cuántos cuadros por segundo lo grabaste?' }), fpsSel]); pregunta.hidden = true;
-    var caja = h('div', { clase: 'salto', role: 'dialog', 'aria-label': 'Medir salto' }, [h('div', { clase: 'arriba' }, [h('strong', { texto: 'Medir salto' }), equis]), v, r, pasos, h('div', { clase: 'marcas' }, [bD, bA]), alt, det, pregunta, info]);
+    var pregunta = h('div', { clase: 'pregunta' }, [h('strong', { texto: '¿El salto se ve en cámara lenta en este video?' }), fpsSel]); pregunta.hidden = true;
+    var caja = h('div', { clase: 'salto', role: 'dialog', 'aria-label': 'Medir salto' }, [h('div', { clase: 'arriba' }, [h('strong', { texto: 'Medir salto' }), equis]), v, toca, r, pasos, h('div', { clase: 'marcas' }, [bD, bA]), alt, det, pregunta, info]);
     var ir = function (n) { if (!total) return; k = Math.max(0, Math.min(total - 1, n)); r.value = String(k); v.currentTime = (k + 0.5) / fpsV; };
     var pintar = function () {
       bD.textContent = marca.d === null ? 'Marcar despegue' : 'Despegue: ' + marca.d; bA.textContent = marca.a === null ? 'Marcar aterrizaje' : 'Aterrizaje: ' + marca.a;
@@ -3864,16 +3880,17 @@ var Evolucion = (function () {
       alt.textContent = ''; det.textContent = 'Despegue: primer cuadro con los pies en el aire. Aterrizaje: primer cuadro en que tocan el suelo.';
       if (marca.d === null || marca.a === null) return;
       if (marca.a <= marca.d) { det.textContent = 'El aterrizaje debe ir después del despegue.'; return; }
-      if (!fpsG) { det.textContent = 'Elige a cuántos cuadros por segundo grabaste.'; return; }
+      if (!fpsG) { det.textContent = 'Responde si se ve en cámara lenta.'; return; }
       var n = marca.a - marca.d, cm = saltoAltura(n, fpsG), uno = function (x) { return x.toFixed(1).replace('.', ','); };
       if (cm < 5 || cm > 80) { alt.textContent = uno(cm) + ' cm'; det.textContent = 'Es un valor raro: revisa las marcas y los cuadros por segundo.'; return; }
       alt.textContent = uno(cm) + ' cm';
       det.textContent = 'Vuelo: ' + Math.round(n / fpsG * 1000) + ' ms. Equivocarse en 1 cuadro cambia ' + uno(saltoAltura(n + 1, fpsG) - cm) + ' cm. Todavía no se guarda.';
     };
     [[-10, '−10'], [-1, '−1'], [1, '+1'], [10, '+10']].forEach(function (x) { var b = h('button', { type: 'button', texto: x[1], 'aria-label': x[1] + ' cuadros' }); b.addEventListener('click', function () { v.pause(); ir(k + x[0]); }); pasos.appendChild(b); });
-    [30, 60, 120, 240].forEach(function (f) {
-      var b = h('button', { type: 'button', texto: String(f), 'aria-pressed': 'false' });
-      b.addEventListener('click', function () { fpsG = f; Array.prototype.forEach.call(fpsSel.children, function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); pintar(); });
+    // Se usa cuánto se estiró el tiempo (240 grabados y vistos a 30 = 8 veces), no los cuadros: el celular puede haber botado algunos.
+    [['No', 1], ['Sí, 120 fps', 4], ['Sí, 240 fps', 8]].forEach(function (f) {
+      var b = h('button', { type: 'button', texto: f[0], 'aria-pressed': 'false' });
+      b.addEventListener('click', function () { fpsG = fpsV * f[1]; Array.prototype.forEach.call(fpsSel.children, function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); pintar(); });
       fpsSel.appendChild(b);
     });
     r.addEventListener('input', function () { ir(Number(r.value)); });
@@ -3885,8 +3902,9 @@ var Evolucion = (function () {
       var leido = x[0]; fpsV = leido || 30; total = Math.max(1, Math.round(v.duration * fpsV)); r.max = String(total - 1);
       // 100 o más: el archivo trae la cámara lenta a su velocidad real. Menos: puede venir estirado (240 grabados que se ven a 30), y se pregunta.
       if (leido >= 100) fpsG = leido; else pregunta.hidden = false;
-      info.textContent = (leido ? 'El video llegó a ' + Math.round(leido) + ' cuadros por segundo' : 'No pude leer los cuadros por segundo de este video (uso 30)') + ' · ' + v.videoWidth + ' × ' + v.videoHeight + ' · ' + total + ' cuadros.';
-      ir(0); pintar();
+      info.textContent = (leido ? 'El video llegó a ' + Math.round(leido) + ' cuadros por segundo' : 'No pude leer los cuadros por segundo de este video (uso 30)') + ' · ' + v.videoWidth + ' × ' + v.videoHeight + ' · ' + total + ' cuadros.' +
+        (leido && leido < 100 ? ' No es el original en cámara lenta: el iPhone pudo achicarlo al elegirlo. Para probar con el original, guárdalo en la app Archivos y elígelo desde ahí.' : '');
+      pintar(); despertar();
     }, function () { info.textContent = 'Este celular no pudo abrir el video.'; });
   }
   /** Prueba del entrenador: cuántos cuadros por segundo da la cámara a la página y si enciende el flash (para medir pulso más adelante). */
@@ -3905,8 +3923,10 @@ var Evolucion = (function () {
     }, no);
   }
   /** Abre cámara o galería; llama a alElegir(archivo). */
-  function elegirFoto(alElegir, tipos) {
+  /** original: pide el video sin comprimir; el iPhone puede achicarlo igual según su versión (se avisa en «Medir salto»). */
+  function elegirFoto(alElegir, tipos, original) {
     var i = h('input', { type: 'file', accept: tipos || 'image/*,video/*' });
+    if (original) i.multiple = true;
     i.style.display = 'none'; document.body.appendChild(i);
     i.addEventListener('change', function () { var f = i.files && i.files[0]; if (i.parentNode) i.parentNode.removeChild(i); if (f) alElegir(f); });
     i.click();
