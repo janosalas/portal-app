@@ -314,6 +314,7 @@
   .fresco { margin-top: 8px; padding: 10px 0 4px; border-top: 1px dashed var(--borde); } .fresco .nombre { font-weight: 600; } .fresco .detalle { color: var(--suave); font-size: 14px; } .fresco .altura { font-size: 26px; font-weight: 700; } .fresco .masSerie { width: 100%; margin: 8px 0 0; }
   .salto button[hidden] { display: none; }
   .salto canvas { display: block; width: 100%; height: 42vh; object-fit: contain; background: #0a0f16; border-radius: 12px; touch-action: manipulation; } .salto video[hidden], .salto canvas[hidden], .salto input[hidden] { display: none; }
+  .salto video.vistaPulso { width: 120px; height: 120px; margin: 24px auto; border-radius: 50%; object-fit: cover; } .velo .altura + .suave { text-align: center; }
   .salto.velo > button { width: 100%; min-height: 48px; margin-top: 10px; color: var(--texto); } .repsVel > button { width: 100%; margin-top: 10px; } .repsVel .escala button small { display: block; font-weight: 400; } .velo .filaHora input { width: 90px; text-align: center; }
   /* Sesión bloqueada, reloj, encuesta y medidor de salto (2026-12-23) */
   .porComenzar { margin-top: 14px; padding: 12px; border: 1px dashed var(--borde); border-radius: 14px; opacity: .55; filter: grayscale(1); }
@@ -2416,6 +2417,13 @@ var Evolucion = (function () {
               refs.vmp.dispatchEvent(new Event('input', { bubbles: true }));
             });
           });
+          if (refs.fc.tagName) op('Medir pulso', '20 segundos con el dedo en la cámara y el flash', function () {
+            medirPulso(dato(e.ejercicio) + ' · serie ' + n, function (x) {
+              refs.fc.value = String(x);
+              if (extraC.indexOf('fc') >= 0 && tabla.classList.contains('ocultoExtra')) bm.click();
+              refs.fc.dispatchEvent(new Event('input', { bubbles: true }));
+            });
+          });
           op('Enviar al chat', 'Foto o video de esta serie', function () {
             elegirFoto(function (file) {
               chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
@@ -3994,7 +4002,7 @@ var Evolucion = (function () {
     var vent = Math.max(0.045, 2.2 * (t[n - 1] - t[0]) / (n - 1));   // con pocos cuadros por segundo, al menos 2 a cada lado
     // Ajuste de una parábola a ±0,045 s alrededor de cada cuadro: da velocidad y aceleración sin el temblor del seguimiento.
     for (k = 0; k < n; k++) {
-      var i0 = k, i1 = k; while (i0 > 0 && t[k] - t[i0 - 1] <= vent) i0--; while (i1 < n - 1 && t[i1 + 1] - t[k] <= vent) i1++;
+      var i0 = k, i1 = k; while (i0 > 0 && (k - i0 < 2 || t[k] - t[i0 - 1] <= vent)) i0--; while (i1 < n - 1 && (i1 - k < 2 || t[i1 + 1] - t[k] <= vent)) i1++;
       var s0 = 0, s1 = 0, s2 = 0, s3 = 0, s4 = 0, y0 = 0, y1 = 0, y2 = 0;
       for (j = i0; j <= i1; j++) { var d = t[j] - t[k], q = d * d, y = alt[j] - alt[k]; s0++; s1 += d; s2 += q; s3 += q * d; s4 += q * q; y0 += y; y1 += y * d; y2 += y * q; }
       var D = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2);
@@ -4074,6 +4082,8 @@ var Evolucion = (function () {
         var m = cm / 100 / (2 * disco.r), reps = vmpReps(tiempos, pista.map(function (p) { return -p.y * m; })), f = fps(); ver('lista'); pintar();
         var perdido = reps.some(function (x) { for (var i = x.i; i <= x.f; i++) if (pista[i].c < 0.5) return true; return false; });
         if (!reps.length || perdido) { info.textContent = (perdido ? 'Se perdió el disco en una repetición' : 'No encontré repeticiones') + ': no se puede usar. Mueve la barra para revisar y graba de nuevo con más luz y el disco completo a la vista.'; return; }
+        // Un hueco sin cuadros durante el movimiento puede partir o esconder una repetición: se avisa.
+        var hueco = pista.some(function (p, i) { return i && tiempos[i] - tiempos[i - 1] > 0.15 && Math.abs(p.y - pista[i - 1].y) * m > 0.03; });
         var mejor = 0; reps.forEach(function (x, i) { if (x.vmp > reps[mejor].vmp) mejor = i; });
         var elegida = mejor, usar = h('button', { type: 'button', clase: 'primario verde' }), bs = reps.map(function (x, i) {
           var b = h('button', { type: 'button', texto: (i + 1) + ': ' + dos(x.vmp) }, [h('small', { texto: Math.round(x.rec * 100) + ' cm' })]);
@@ -4082,7 +4092,7 @@ var Evolucion = (function () {
         var marca = function () { bs.forEach(function (b, i) { b.setAttribute('aria-pressed', i === elegida ? 'true' : 'false'); }); usar.textContent = 'Usar ' + dos(reps[elegida].vmp) + ' m/s'; };
         res.appendChild(h('div', { clase: 'escala tres' }, bs)); res.appendChild(usar); marca();
         usar.addEventListener('click', function () { var x = reps[elegida].vmp; equis.click(); alUsar(Math.round(x * 100) / 100); });
-        info.textContent = 'VMP de cada repetición en m/s y su recorrido. Mueve la barra y revisa que el círculo siga al disco.' + (reps.length > 1 ? ' Pérdida de velocidad: ' + Math.max(0, Math.round((1 - reps[reps.length - 1].vmp / reps[mejor].vmp) * 100)) + ' %.' : '') + (f < 50 ? ' Llegaron solo ' + f + ' cuadros por segundo: es menos preciso.' : '');
+        info.textContent = 'VMP de cada repetición en m/s y su recorrido. Mueve la barra y revisa que el círculo siga al disco.' + (reps.length > 1 ? ' Pérdida de velocidad: ' + Math.max(0, Math.round((1 - reps[reps.length - 1].vmp / reps[mejor].vmp) * 100)) + ' %.' : '') + (f < 50 ? ' Llegaron solo ' + f + ' cuadros por segundo: es menos preciso.' : '') + (hueco ? ' El celular se saltó cuadros durante el movimiento: puede faltar una repetición; graba de nuevo.' : '');
       }, 30);
     };
     bG.addEventListener('click', function () { if (grabando) { detener(); return; } w = 0; cuadros = []; tiempos = []; grabando = true; bG.textContent = 'Detener · 0 s'; v.requestVideoFrameCallback(cuadro); });
@@ -4097,6 +4107,84 @@ var Evolucion = (function () {
     });
     equis.addEventListener('click', function () { vivo = false; grabando = false; apagar(); cuadros = []; if (caja.parentNode) caja.parentNode.removeChild(caja); });
     document.body.appendChild(caja); camara();
+  }
+  /* ---- Pulso con el dedo sobre la cámara y el flash ---- */
+  /**
+   * t = segundos, y = brillo medio de un color por cuadro. Busca cada cuánto se repite la onda (autocorrelación), de 40 a 210 latidos por minuto.
+   * Devuelve { fc, q }: q = qué tan regular es la onda (0 a 1).
+   */
+  function pulsoCalcular(t, y) {
+    var HZ = 60, n = Math.floor((t[t.length - 1] - t[0]) * HZ), a = new Float64Array(Math.max(n, 0)), i, j = 0, k;
+    if (n < HZ * 5) return { fc: 0, q: 0 };
+    for (i = 0; i < n; i++) { var s = t[0] + i / HZ; while (j < t.length - 2 && t[j + 1] < s) j++; a[i] = y[j] + (y[j + 1] - y[j]) * (s - t[j]) / (t[j + 1] - t[j]); }
+    var media = function (x, r) { var ac = new Float64Array(n + 1), o = new Float64Array(n), m; for (m = 0; m < n; m++) ac[m + 1] = ac[m] + x[m]; for (m = 0; m < n; m++) { var p = Math.max(0, m - r), u = Math.min(n, m + r + 1); o[m] = (ac[u] - ac[p]) / (u - p); } return o; };
+    var lento = media(a, 36), b = media(a, 3).map(function (x, m) { return x - lento[m]; });   // sin la deriva de la luz ni el ruido fino
+    var lim = Array.prototype.map.call(b, Math.abs).sort(function (p, u) { return p - u; })[n >> 1] * 7, malo = [];
+    for (i = 0; i < n; i++) if (Math.abs(b[i]) > lim) malo.push(i);   // un movimiento del dedo no manda: ese trozo no cuenta
+    malo.forEach(function (x) { for (var z = Math.max(0, x - 36); z < Math.min(n, x + 36); z++) b[z] = 0; });
+    var L0 = 16, L1 = 92, c = [];
+    for (k = L0; k <= L1; k++) { var xy = 0, xx = 0, yy = 0; for (i = 0; i + k < n; i++) { xy += b[i] * b[i + k]; xx += b[i] * b[i]; yy += b[i + k] * b[i + k]; } c[k] = xy / (Math.sqrt(xx * yy) || 1); }
+    var picos = []; for (k = L0 + 1; k < L1; k++) if (c[k] > 0 && c[k] >= c[k - 1] && c[k] > c[k + 1]) picos.push(k);
+    if (!picos.length) return { fc: 0, q: 0 };
+    var m = Math.max.apply(null, picos.map(function (p) { return c[p]; })), e = picos.filter(function (p) { return c[p] >= 0.7 * m; })[0];   // el primero: los siguientes son 2 o 3 latidos juntos
+    var d = c[e - 1] - 2 * c[e] + c[e + 1];
+    return { fc: 60 * HZ / (e + (d < 0 ? 0.5 * (c[e - 1] - c[e + 1]) / d : 0)), q: c[e] };
+  }
+  /** m = [[segundos, rojo, verde, azul]]. Usa el color con la onda más regular y exige que las dos mitades coincidan; si no, 0. */
+  function pulsoDe(m) {
+    var t = m.map(function (x) { return x[0]; }), mejor = { fc: 0, q: 0 }, col = 1;
+    [1, 2, 3].forEach(function (c) { var r = pulsoCalcular(t, m.map(function (x) { return x[c]; })); if (r.q > mejor.q) { mejor = r; col = c; } });
+    var mitad = m.length >> 1, y = m.map(function (x) { return x[col]; }), p = pulsoCalcular(t.slice(0, mitad), y.slice(0, mitad)), s = pulsoCalcular(t.slice(mitad), y.slice(mitad));
+    return mejor.q >= 0.45 && p.q >= 0.3 && s.q >= 0.3 && Math.abs(p.fc - s.fc) <= 0.15 * mejor.fc ? Math.round(mejor.fc) : 0;
+  }
+  /** «Medir pulso»: 20 s con el dedo tapando cámara y flash. alUsar(fc). La imagen no se guarda ni se envía. */
+  function medirPulso(titulo, alUsar) {
+    var SEG = 20, vivo = true, corriente = null, datos = [], desde = 0, sinDedo = 0, reloj = null;
+    var no = function () { aviso('No pude abrir la cámara desde esta página.', 'error'); window.scrollTo(0, 0); };
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { no(); return; }
+    var v = h('video', { playsinline: '', muted: '', clase: 'vistaPulso' }); v.muted = true;
+    var c = h('canvas'), g = c.getContext('2d', { willReadFrequently: true }); c.width = c.height = 24;
+    var grande = h('div', { clase: 'altura', role: 'status' }), info = h('div', { clase: 'suave' }), equis = h('button', { type: 'button', texto: '✕', 'aria-label': 'Cerrar' });
+    var usar = h('button', { type: 'button', clase: 'primario verde' }), otra = h('button', { type: 'button', clase: 'otraVez', texto: 'Medir de nuevo' });
+    var caja = h('div', { clase: 'salto velo', role: 'dialog', 'aria-label': 'Medir pulso' }, [h('div', { clase: 'arriba' }, [h('strong', { texto: 'Pulso · ' + titulo }), equis]), v, grande, info, usar, otra]);
+    var apagar = function () { clearInterval(reloj); if (corriente) corriente.getTracks().forEach(function (x) { x.stop(); }); corriente = null; v.srcObject = null; };
+    var fin = function () {
+      apagar(); v.hidden = true; otra.hidden = false;
+      var fc = pulsoDe(datos.filter(function (x) { return x[0] >= 1.5; }));   // los primeros segundos la cámara ajusta la luz
+      if (!fc) { grande.textContent = 'No se pudo leer'; info.textContent = 'Apoya la yema sin apretar, tapa la cámara y el flash, y no muevas el dedo ni el celular.'; return; }
+      grande.textContent = fc + ' lpm'; info.textContent = 'Latidos por minuto, promedio de los ' + SEG + ' segundos.'; usar.textContent = 'Usar ' + fc + ' lpm'; usar.hidden = false; usar.onclick = function () { equis.click(); alUsar(fc); };
+    };
+    var leer = function () {
+      if (!vivo || !corriente || !v.videoWidth) return;
+      g.drawImage(v, 0, 0, 24, 24); var d = g.getImageData(0, 0, 24, 24).data, R = 0, G = 0, B = 0, ahora = performance.now() / 1000;
+      for (var i = 0; i < d.length; i += 4) { R += d[i]; G += d[i + 1]; B += d[i + 2]; }
+      R /= 576; G /= 576; B /= 576;
+      if (!(R > 50 && R > 1.4 * G && R > 1.4 * B)) {   // sin dedo: la piel iluminada se ve roja
+        if (!sinDedo) sinDedo = ahora;
+        if (ahora - sinDedo > 0.4) { datos = []; grande.textContent = 'Pon el dedo'; info.textContent = 'Tapa la cámara principal y el flash con la yema, sin apretar. Mide apenas termines la serie.'; }
+        return;
+      }
+      sinDedo = 0; if (!datos.length) desde = ahora;
+      datos.push([ahora - desde, R, G, B]);
+      var falta = Math.ceil(SEG - (ahora - desde)); grande.textContent = Math.max(0, falta) + ' s'; info.textContent = 'Midiendo… no muevas el dedo.';
+      if (falta <= 0) fin();
+    };
+    var partir = function () {
+      datos = []; sinDedo = 0; v.hidden = false; usar.hidden = true; otra.hidden = true; grande.textContent = 'Abriendo la cámara…'; info.textContent = '';
+      navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'environment', width: { ideal: 640 }, frameRate: { ideal: 60 } } }).then(function (s) {
+        if (!vivo) { s.getTracks().forEach(function (x) { x.stop(); }); return; }
+        corriente = s; v.srcObject = s; var q = v.play(); if (q && q.catch) q.catch(function () {});
+        s.getVideoTracks()[0].applyConstraints({ advanced: [{ torch: true }] }).catch(function () { aviso('Este celular no dejó encender el flash.', 'error'); });
+        clearInterval(reloj);
+        if (v.requestVideoFrameCallback) { var paso = function () { if (corriente !== s) return; leer(); if (corriente === s) v.requestVideoFrameCallback(paso); }; v.requestVideoFrameCallback(paso); } else reloj = setInterval(leer, 33);
+      }, function () { equis.click(); no(); });
+    };
+    // Al salir de la app o bloquear el celular, la cámara y el flash se detienen: hay que partir de nuevo.
+    var salio = function () { if (!document.hidden || !corriente) return; apagar(); v.hidden = true; otra.hidden = false; grande.textContent = 'Se interrumpió'; info.textContent = 'Deja el portal abierto mientras mide.'; };
+    document.addEventListener('visibilitychange', salio);
+    otra.addEventListener('click', partir);
+    equis.addEventListener('click', function () { vivo = false; document.removeEventListener('visibilitychange', salio); apagar(); datos = []; if (caja.parentNode) caja.parentNode.removeChild(caja); });
+    document.body.appendChild(caja); partir();
   }
   /** Prueba del entrenador: cuántos cuadros por segundo da la cámara a la página y si enciende el flash (para medir pulso más adelante). */
   function probarCamara() {
