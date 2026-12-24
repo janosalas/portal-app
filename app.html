@@ -53,6 +53,11 @@
   .cab > .atras { grid-column: 1; grid-row: 1; }
   .cab > strong, .cab > h1 { grid-column: 2; grid-row: 1; margin: 0; text-align: center; font-size: 18px; line-height: 1.3; }
   .cab > .recargar { grid-column: 3; grid-row: 1; justify-self: end; }
+  /* Cabecera con flecha: queda fija bajo la barra al bajar, separada por una línea (2026-12-23) */
+  .cab:has(> .atras:not([hidden])) { position: sticky; top: 56px; z-index: 6; min-height: 56px; margin: -16px -16px 12px; padding: 7px 16px; border-bottom: 1px solid var(--borde); border-radius: 23px 23px 0 0; background: rgba(31, 58, 90, .94); }
+  .cab.sola:has(> .atras) { margin: 0 0 16px; border: 1px solid var(--borde); border-radius: 23px; }
+  body:has(.lineaSitio) .cab:has(> .atras:not([hidden])) { top: 0; }
+  .menuPie { flex: none; padding: 12px 16px; border-top: 1px solid rgba(255, 255, 255, .12); background: rgba(31, 58, 90, .35); } .menuPie[hidden] { display: none; } .menuPie button.primario { margin-top: 0; }
   .menuPanel .chatCabeza { justify-content: space-between; }
   .menuPanel .cerrarX { width: 40px; height: 40px; padding: 0; border: 0; background: none; color: var(--texto); font-size: 30px; line-height: 1; cursor: pointer; }
   .menuCuerpo { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 12px 16px 24px; }
@@ -65,7 +70,7 @@
   h1 { font-size: 22px; margin: 0 0 8px; } h2 { font-size: 18px; margin: 0 0 8px; }
   .suave { color: var(--suave); font-size: 14px; margin: 4px 0 12px; }
   label { display: block; margin: 12px 0 4px; font-size: 14px; color: var(--suave); }
-  input[type=email], input[type=password], input[type=text], input[type=search], input[type=time], textarea {
+  input[type=email], input[type=password], input[type=text], input[type=search], input[type=time], input[type=date]:not(#fechaElegir), select, textarea {
     width: 100%; padding: 12px; font: inherit; color: var(--texto); background: var(--fondo);
     border: 1px solid var(--borde); border-radius: 8px;
   }
@@ -92,7 +97,9 @@
   .abierto { visibility: hidden; }
   .descPanel.menuDe { inset: 0; display: block; }
   .descCaja.menuCaja { position: absolute; width: calc(100% - 32px); max-width: 400px; padding: 14px; text-align: left; background: rgba(20, 40, 66, .90); -webkit-backdrop-filter: blur(14px) saturate(170%); backdrop-filter: blur(14px) saturate(170%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .20), 0 14px 36px rgba(0, 0, 0, .5); }
-  .menuCaja > strong { padding: 0 40px 0 4px; line-height: 1.3; min-height: 32px; }
+  .descCaja.menuCaja { display: flex; flex-direction: column; overflow: hidden; padding: 0; }
+  .descCaja.menuCaja > strong { flex: none; padding: 14px 52px 10px 18px; line-height: 1.3; min-height: 32px; border-bottom: 1px solid rgba(255, 255, 255, .12); }
+  .menuRueda { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 8px 14px 14px; } .menuRueda .menuGrupos button:first-child { border-top: 0; }
   .menuGrupos button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 6px; text-align: left; color: var(--texto); background: none; border: 0; border-top: 1px solid var(--borde); }
   .menuGrupos small { display: block; color: var(--suave); } .horaExtra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 4px 4px 10px; } .horaExtra input { width: 130px; }
   .menuGrupos .redondo, .menuGrupos .redondo img { width: 38px; height: 38px; } .menuGrupos .redondo .ico { width: 24px; height: 24px; }
@@ -325,9 +332,9 @@
   .filaHora { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 8px 0; } .cuadros { display: flex; align-items: center; gap: 4px; font-weight: 700; }
   .cuadros input { width: 50px; min-height: 48px; padding: 6px 2px; text-align: center; font-size: 18px; font-variant-numeric: tabular-nums; } .duraTxt { text-align: right; }
   .cuales label { display: flex; align-items: center; gap: 10px; min-height: 44px; } .cuales input { width: 22px; height: 22px; flex: none; }
-  .descCaja .cierre strong { padding: 0; } .descCaja .cierre button.primario { opacity: 1; }
+  .descCaja .cierre strong { padding: 0; } .descCaja .menuPie button.primario { opacity: 1; }
   .salto { position: fixed; inset: 0; z-index: 120; box-sizing: border-box; overflow-y: auto; padding: calc(12px + env(safe-area-inset-top)) 14px 28px; background: #000; color: var(--texto); }
-  .salto .arriba { display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .salto .arriba button { width: 44px; height: 44px; padding: 0; }
+  .salto .arriba { position: sticky; top: 0; z-index: 2; margin: calc(-12px - env(safe-area-inset-top)) -14px 0; padding: calc(12px + env(safe-area-inset-top)) 14px 4px; background: #000; display: flex; align-items: center; justify-content: space-between; min-height: 44px; } .salto .arriba button { width: 44px; height: 44px; padding: 0; }
   .salto video { display: block; width: 100%; height: 42vh; object-fit: contain; background: #0a0f16; border-radius: 12px; } .salto input[type=range] { width: 100%; min-height: 44px; }
   .salto .tocaVideo { width: 100%; min-height: 48px; margin-top: 8px; color: var(--texto); } .salto .tocaVideo[hidden] { display: none; }
   .salto .pasos { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; } .salto .marcas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; } .salto .pasos button, .salto .marcas button { min-height: 48px; color: var(--texto); }
@@ -385,6 +392,8 @@
   #pHoy .semDias { margin-bottom: 0; }
   .amrap { border: 1px solid var(--borde); border-radius: 12px; padding: 10px 12px; margin: 10px 0; }
   .amrap .serie { margin-top: 6px; }
+  .nomFormato { margin: 10px 2px 2px; font-size: 17px; font-weight: 700; }
+  .cuadroFormato { margin: 12px 0 6px; padding: 10px; border: 1px solid var(--borde); border-radius: 16px; background: var(--fondo); } .cuadroFormato .nombre { font-weight: 600; } .cuadroFormato .serie { margin: 8px 0 0; } .cuadroFormato .detalle { color: var(--suave); font-size: 14px; }
   /* Todos los botones miden lo mismo y la letra no cambia de grosor: la barra no se mueve al cambiar de sección */
   .barraAbajo button { position: relative; isolation: isolate; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0; border: 0; border-radius: 999px; background: none; color: var(--texto); font-size: 11px; font-weight: 600; }
   .barraAbajo button[hidden] { display: none; }
@@ -658,8 +667,8 @@
 
     <!-- Pantalla: Nutrición del entrenador (adherencia, ajustes y edición del plan en la planilla del deportista) -->
     <section id="pNutEntr" hidden>
+        <div class="cab sola"><button class="atras" id="btnNutEntrVolver" type="button" aria-label="Volver a Nutrición" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><strong id="nutEntrNombre"></strong></div>
       <div class="tarjeta">
-        <div class="cab"><button class="atras" id="btnNutEntrVolver" type="button" aria-label="Volver a Nutrición" title="Volver"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><strong id="nutEntrNombre"></strong></div>
         <div id="nutEntrAviso" class="aviso" hidden></div>
         <h2>Adherencia</h2>
         <div id="nutAdh"></div>
@@ -771,6 +780,7 @@
   <div id="menuPanel" class="chatPanel menuPanel" role="dialog" aria-labelledby="menuTitulo" hidden>
     <div class="chatCabeza"><strong id="menuTitulo"></strong><button id="menuCerrarBtn" class="cerrarX" type="button" aria-label="Cerrar">&times;</button></div>
     <div id="menuCuerpo" class="menuCuerpo"></div>
+    <div id="menuPie" class="menuPie" hidden></div>
   </div>
   <div id="chatPanel" class="chatPanel" role="dialog" aria-modal="true" aria-labelledby="chatTitulo" hidden>
     <div class="chatCabeza">
@@ -820,7 +830,7 @@ var Evolucion = (function () {
   var COLORES = ['#4da3ff', '#ffb347', '#5fd38d', '#ff7a90', '#c79bff', '#4fd6d6', '#ffe066', '#ff9ecf', '#a3c76d', '#b0bec5'];
   var VISTAS = { Girada: { x: 0.9, y: -1.85, z: 0.65 }, Frente: { x: 0, y: -2.15, z: 0.1 }, Lado: { x: 2.05, y: 0, z: 0.25 } };
   var PERIODOS = [['4 semanas', 28], ['12 semanas', 84], ['6 meses', 183], ['12 meses', 365], ['Todo', 0]];
-  var ANCHO = 0.32, MAX = 6, DIA = 86400000;
+  var ANCHO = 0.32, INICIALES = 6, DIA = 86400000;
   var e = null, carga = null;
 
   function el(tag, txt, at) { var x = document.createElement(tag); if (txt) x.textContent = txt; Object.keys(at || {}).forEach(function (k) { x.setAttribute(k, at[k]); }); return x; }
@@ -871,7 +881,8 @@ var Evolucion = (function () {
     });
   }
   function elegidas() { return e.d.series.filter(function (s) { return e.ver[s.id]; }); }
-  function color(s) { return COLORES[e.d.series.indexOf(s) % COLORES.length]; }
+  /** Los 10 primeros con color fijo; del 11 en adelante, un tono distinto para cada uno. */
+  function color(s) { var i = e.d.series.indexOf(s); return COLORES[i] || 'hsl(' + Math.round(i * 137.5 % 360) + ', 70%, ' + (i % 2 ? 58 : 74) + '%)'; }
   function textoPunto(s, p) { return s.titulo + '<br>' + fecha(p.x) + ': ' + num(p.v) + ' ' + s.unidad + '<br>' + signo(p.c) + (p.e ? ' ★ mejora real' : ''); }
 
   function trazas(hasta) {
@@ -953,13 +964,13 @@ var Evolucion = (function () {
       }
       var L = limites(), sin = elegidas().filter(function (s) { return ms(s.pts[s.pts.length - 1].x) < L.a; });
       if (sin.length) c.appendChild(el('p', 'Sin mediciones en este período: ' + sin.map(function (s) { return s.titulo; }).join('; ') + '.', { 'class': 'suave' }));
-      c.appendChild(el('p', 'Tests (máximo ' + MAX + ' a la vez):', { 'class': 'suave' }));
+      c.appendChild(el('p', 'Tests (toca para agregar o quitar):', { 'class': 'suave' }));
       var g = el('div', '', { 'class': 'evoBotones' });
       e.d.series.forEach(function (s) {
         var ult = s.pts[s.pts.length - 1], b = el('button', '', { type: 'button', 'aria-pressed': String(!!e.ver[s.id]) }), m = el('span', '', { 'class': 'muestra' });
         m.style.background = color(s); b.appendChild(m); b.appendChild(document.createTextNode(s.titulo + ' ' + signo(ult.c) + ' (desde ' + fecha(s.pts[0].x) + ')'));
         b.addEventListener('click', function () {
-          if (e.ver[s.id]) { if (elegidas().length > 1) delete e.ver[s.id]; } else if (elegidas().length < MAX) e.ver[s.id] = 1;
+          if (e.ver[s.id]) { if (elegidas().length > 1) delete e.ver[s.id]; } else e.ver[s.id] = 1;
           pintar();
         });
         g.appendChild(b);
@@ -1028,7 +1039,7 @@ var Evolucion = (function () {
     abrir: function (caja, datos) {
       soltar(); var w = conWebgl();
       e = { caja: caja, d: datos, ver: {}, per: PERIODOS.length - 1, modo: w ? '3D' : '2D', webgl: w, avance: 1, vista: 'Girada|0', reloj: null };
-      datos.series.slice(0, MAX).forEach(function (s) { e.ver[s.id] = 1; });
+      datos.series.slice(0, INICIALES).forEach(function (s) { e.ver[s.id] = 1; });
       if (datos.series.length && utiles().indexOf(2) >= 0) e.per = 2;   // 6 meses, si hay historia suficiente; si no, Todo
       pintar();
     },
@@ -1391,10 +1402,10 @@ var Evolucion = (function () {
   }
   /** Menú que sale desde un botón hacia abajo (como el del temporizador): el botón desaparece mientras está abierto y el menú vuelve a él al cerrar.
    *  alto = espacio que conviene tener (si el contenido llega después). Devuelve cerrar(). */
-  function desplegar(boton, titulo, contenido, alto) {
+  function desplegar(boton, titulo, contenido, alto, pie) {
     var libre = function () { return window.innerHeight - (document.body.classList.contains('conBarra') ? 100 : 12); };
     var equis = h('button', { clase: 'descCerrar', type: 'button', texto: '✕', 'aria-label': 'Cerrar' });
-    var caja = h('div', { clase: 'descCaja menuCaja', role: 'dialog', 'aria-label': titulo }, [equis, h('strong', { texto: titulo }), contenido]);
+    var caja = h('div', { clase: 'descCaja menuCaja', role: 'dialog', 'aria-label': titulo }, [equis, h('strong', { texto: titulo }), h('div', { clase: 'menuRueda' }, [contenido])].concat(pie ? [h('div', { clase: 'menuPie' }, pie)] : []));   // título y pie fijos; solo se mueve el contenido
     var fondo = h('div', { clase: 'descPanel menuDe' }, [caja]);
     fondo.style.visibility = 'hidden'; document.body.appendChild(fondo);
     var quiere = Math.min(Math.max(alto || 0, caja.offsetHeight), libre() - 12), r = boton.getBoundingClientRect();
@@ -2243,7 +2254,7 @@ var Evolucion = (function () {
   });
 
   /** Un ejercicio: datos del plan (con el ajuste), video y una fila de entrada por serie. */
-  function pintarEjercicio(e, filasSerie, num) {
+  function pintarEjercicio(e, filasSerie, num, nota) {
     var esEntr = estado.datos.rol === 'entrenador';
     // Una linea resumida: «4 × 12 · 80 kg · desc. 90 s» (con el ajuste del semaforo, si lo hay).
     var partes = [], ser = e.seriesAdj || e.series, rep = e.repsAdj || e.reps, sxr = '';
@@ -2274,7 +2285,8 @@ var Evolucion = (function () {
       fila.appendChild(h('div', { clase: 'detalle', texto: 'Última vez: ' + kgTxt(e.ultima.kg) + ' kg' + (e.ultima.reps ? ' × ' + e.ultima.reps : '') +
         ' · hoy: ' + kgTxt(e.sugerida) + ' kg' + (e.sugDescarga ? ' (descarga −10 %)' : '') }));
     }
-    if (e.notas && !amrapDe(e)) fila.appendChild(h('div', { clase: 'detalle', texto: dato(e.notas) }));
+    var notaVer = nota === undefined ? dato(e.notas) : nota;   // en un formato, su nombre ya va en el título
+    if (notaVer && !amrapDe(e)) fila.appendChild(h('div', { clase: 'detalle', texto: notaVer }));
 
     // GIF propio (carpeta "Ejercicios GIF" de Drive): frente y lado; solo con el prefijo fijo de lh3. Se carga al tocar.
     var GIF_OK = /^https:\/\/lh3\.googleusercontent\.com\/d\/[A-Za-z0-9_-]{25,60}$/;
@@ -2330,11 +2342,15 @@ var Evolucion = (function () {
     // Series
     var hechas = e.hechas || [];
     var planN = e.seriesAdj || parseInt(e.series, 10) || 0;
+    var libre = /^(activ|calent|vuelta|formato)/i.test(dato(e.bloque).trim());   // activación, formatos y vuelta a la calma: todo lo medible con la cámara
     var maxN = Math.min(12, Math.max(planN, hechas.reduce(function (a, x) { return Math.max(a, x.n); }, 0)));
+    if (maxN < 1 && libre && nota === undefined) maxN = 1;
+    if (nota !== undefined && !planN) return fila;   // formato sin series: se anota en el cuadro del final
     if (maxN < 1) return fila;
     // Casillas segun el tipo de ejercicio (perfil del servidor); sin perfil, como antes: kg y reps + RPE, RIR, VMP, FC.
     var mon = e.mon || { ver: ['carga', 'reps'], extra: ['rpe', 'rir', 'vmp', 'fc'] };
     var verC = mon.ver.slice(), extraC = mon.extra.slice();
+    if (libre) ['vmp', 'fc'].forEach(function (k) { if (verC.indexOf(k) < 0 && extraC.indexOf(k) < 0) extraC.push(k); });
     // Lo ya anotado en una casilla que el perfil no muestra se sigue viendo (en «Más datos»).
     CAMPOS.forEach(function (c) {
       if (verC.indexOf(c[0]) < 0 && extraC.indexOf(c[0]) < 0 && hechas.some(function (x) { return dato(x[c[0]]) !== ''; })) extraC.push(c[0]);
@@ -2402,38 +2418,12 @@ var Evolucion = (function () {
       marcar();
       if (bloqueado) linea.appendChild(h('span', { clase: 'detalle', texto: 'anotada por tu entrenador' }));
       else if (!soloMirar() && !futuro()) {   // cámara de la serie: la foto va al chat con la etiqueta «Día · Ejercicio · serie n»
-        var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Medir o enviar al chat', 'aria-label': 'Cámara de la serie ' + n, 'aria-haspopup': 'dialog' });
-        bC.appendChild(iconoCamara());
-        bC.addEventListener('click', function () {
-          var cerrar, l = h('div', { clase: 'menuGrupos' }), op = function (t, det, f) {
-            var b = h('button', { type: 'button' }, [h('span', { texto: t }, [h('small', { texto: det })])]);
-            b.addEventListener('click', function () { cerrar(); f(); }); l.appendChild(b);
-          };
-          op('Medir salto', 'Con un video en cámara lenta', function () { elegirFoto(medirSalto, 'video/quicktime,video/mp4,.mov,.mp4', true); });
-          if (refs.vmp.tagName) op('Medir velocidad', 'VMP siguiendo el disco de la barra', function () {
-            medirVelocidad(dato(e.ejercicio) + ' · serie ' + n, function (x) {
-              refs.vmp.value = String(x).replace('.', ',');
-              if (tabla.classList.contains('ocultoExtra')) bm.click();
-              refs.vmp.dispatchEvent(new Event('input', { bubbles: true }));
-            });
-          });
-          if (refs.fc.tagName) op('Medir pulso', '20 segundos con el dedo en la cámara y el flash', function () {
-            medirPulso(dato(e.ejercicio) + ' · serie ' + n, function (x) {
-              refs.fc.value = String(x);
-              if (extraC.indexOf('fc') >= 0 && tabla.classList.contains('ocultoExtra')) bm.click();
-              refs.fc.dispatchEvent(new Event('input', { bubbles: true }));
-            });
-          });
-          op('Enviar al chat', 'Foto o video de esta serie', function () {
-            elegirFoto(function (file) {
-              chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: dato(e.ejercicio), serie: String(n) };
-              bC.disabled = true;
-              enviarFoto(estado.ref, file, chatEtiqueta()).then(function (ok) { bC.disabled = false; bC.classList.toggle('ok', ok); });
-            });
-          });
-          if (esEntr) op('Probar cámara y flash', 'Prueba de este celular', probarCamara);
-          cerrar = desplegar(bC, 'Cámara', l);
-        });
+        var alCampo = function (k) { return function (x) {
+          refs[k].value = String(x).replace('.', ',');
+          if (extraC.indexOf(k) >= 0 && tabla.classList.contains('ocultoExtra')) bm.click();
+          refs[k].dispatchEvent(new Event('input', { bubbles: true }));
+        }; };
+        var bC = botonCamara(dato(e.ejercicio), String(n), refs.vmp.tagName ? [['Medir velocidad', dato(e.ejercicio) + ' · serie ' + n, alCampo('vmp')]] : [], refs.fc.tagName ? alCampo('fc') : null);
         linea.appendChild(conRotulo(bC, '\u00a0', false, false)); linea.lastChild.classList.add('cam');
       }
       // Descanso: parte al anotar la medida principal (reps o tiempo; si el tipo no las usa, la primera casilla).
@@ -2489,6 +2479,32 @@ var Evolucion = (function () {
     }
     fila.appendChild(cajaComentario(e));
     return fila;
+  }
+
+  /** Cámara de una serie o de un formato completo. velocidades = [[texto, título, alUsar]]; pulso = alUsar o null. La foto va al chat con su etiqueta. */
+  function botonCamara(ej, serie, velocidades, pulso) {
+    var titulo = ej + (serie ? ' · serie ' + serie : '');
+    var bC = h('button', { clase: 'camSerie', type: 'button', title: 'Medir o enviar al chat', 'aria-label': 'Cámara de ' + (serie ? 'la serie ' + serie : ej), 'aria-haspopup': 'dialog' });
+    bC.appendChild(iconoCamara());
+    bC.addEventListener('click', function () {
+      var cerrar, l = h('div', { clase: 'menuGrupos' }), op = function (t, det, f) {
+        var b = h('button', { type: 'button' }, [h('span', { texto: t }, [h('small', { texto: det })])]);
+        b.addEventListener('click', function () { cerrar(); f(); }); l.appendChild(b);
+      };
+      op('Medir salto', 'Con un video en cámara lenta', function () { elegirFoto(medirSalto, 'video/quicktime,video/mp4,.mov,.mp4', true); });
+      velocidades.forEach(function (v) { op(v[0], 'VMP siguiendo el disco de la barra', function () { medirVelocidad(v[1], v[2]); }); });
+      if (pulso) op('Medir pulso', '20 segundos con el dedo en la cámara y el flash', function () { medirPulso(titulo, pulso); });
+      op('Enviar al chat', serie ? 'Foto o video de esta serie' : 'Foto o video para revisar la técnica', function () {
+        elegirFoto(function (file) {
+          chat.foco = { ref: estado.ref, fecha: estado.fecha, ej: ej, serie: serie };
+          bC.disabled = true;
+          enviarFoto(estado.ref, file, chatEtiqueta()).then(function (ok) { bC.disabled = false; bC.classList.toggle('ok', ok); });
+        });
+      });
+      if (estado.datos.rol === 'entrenador') op('Probar cámara y flash', 'Prueba de este celular', probarCamara);
+      cerrar = desplegar(bC, 'Cámara', l);
+    });
+    return bC;
   }
 
   /** Botón ⇄ (paso 2, 2026-12-20): ejercicios parecidos (mismos músculos principales) y «Buscar más» en el catálogo. Solo hoy y días futuros. */
@@ -2636,7 +2652,8 @@ var Evolucion = (function () {
    */
   function pintarAmrap(titulo, ejs, filasSerie, num0) {
     var esEntr = estado.datos.rol === 'entrenador';
-    var caja = h('div', { clase: 'amrap' }, [h('div', { clase: 'rotulo', texto: titulo })]);
+    var enFormato = /^formato/i.test(dato(ejs[0].bloque).trim());   // ahí el nombre ya va bajo «Formato»
+    var caja = h('div', { clase: 'amrap' }, enFormato ? [] : [h('div', { clase: 'rotulo', texto: titulo })]);
     var info = ejs.map(function (e, k) {
       var ya = (e.hechas || []).filter(function (x) { return x.n === 1; })[0] || null;
       var plan = e.esTiempo ? (segDeTiempo(e.reps) || 0) : (parseInt(e.reps, 10) || 0);
@@ -2647,7 +2664,7 @@ var Evolucion = (function () {
     // Vueltas y extra a partir de lo ya guardado (para volver a mostrarlo).
     var conRep = info.filter(function (x) { return !x.e.esTiempo && x.plan; });
     var v0 = '', x0 = '';
-    if (info.some(function (x) { return x.ya; }) && conRep.length) {
+    if (info.some(function (x) { return x.ya && dato(x.ya.reps) !== ''; }) && conRep.length) {
       var v = Math.min.apply(null, conRep.map(function (x) { return Math.floor(x.hecho / x.plan); }));
       var tot = conRep.reduce(function (a, x) { return a + x.hecho; }, 0) - v * conRep.reduce(function (a, x) { return a + x.plan; }, 0);
       v0 = String(v); x0 = tot > 0 ? String(tot) : '';
@@ -2709,12 +2726,116 @@ var Evolucion = (function () {
     caja.appendChild(h('div', { clase: 'detalle', texto: 'Anota las vueltas completas y las reps que alcanzaste de la vuelta siguiente.' }));
     caja.appendChild(h('div', { clase: 'serie' }, [inV, inX]));
     if (bloqueado) caja.appendChild(h('span', { clase: 'detalle', texto: 'anotado por tu entrenador' }));
+    var cuadro = cuadroFormato(enFormato ? formatoDe(ejs[0]).titulo || titulo : titulo, filasB, { bloqueado: bloqueado, bk: ctx.bk, claves: clavesB, repos: repos, alEscribir: alEscribir });
+    caja.appendChild(cuadro.nodo);
     var repuesto = borrReponer(ctx.bk, repos);
+    if (repuesto) cuadro.pasar();
     if (repuesto) alEscribir();
     else {   // sin borrador: solo pinta los circulos (sin programar guardado)
       circulos(!!String(inV.value).trim());
       actualizarAvance();
     }
+    return caja;
+  }
+
+  /* ---------- trabajo por formatos (EMOM, Tabata, intervalos…; 2026-12-23) ---------- */
+  var FORMATOS = /\b(amrap|e\d?mom|rft|afap|for time|tabata|death by|ladder|escalera|pir[aá]mide|edt|chipper|circuito|intervalos|hiit|sit|continuo|tempo|umbral|fartlek|rounds?|asaltos?|superserie|serie gigante|cluster|rest-?pause|drop ?set|myo-?reps)\b/i;
+  /** «EMOM de 10 min: minutos impares» -> { titulo: 'EMOM de 10 min', nota: 'Minutos impares' }. Si la nota no nombra un formato, queda entera en el ejercicio. */
+  function formatoDe(e) {
+    var n = dato(e.notas).trim(), m = n.match(/^([^:]+):\s+([\s\S]+)$/), t = m ? m[1].trim() : n;
+    if (!FORMATOS.test(t) || t.length > 60) return { titulo: '', nota: n };
+    return { titulo: t, nota: m ? m[2].charAt(0).toUpperCase() + m[2].slice(1) : '' };
+  }
+  /**
+   * Cuadro al final de un formato: RPE y FC del bloque completo, VMP por ejercicio (aparece al medirla) y cámara.
+   * filas = una fila de serie por ejercicio, donde queda guardado. o = { bloqueado, bk, claves, repos, alEscribir }.
+   */
+  function cuadroFormato(titulo, filas, o) {
+    var poner = [], linea = h('div', { clase: 'serie' });
+    var campo = function (k, rot, destino, oculta) {
+      var inp = h('input', { type: 'text', inputmode: k === 'fc' ? 'numeric' : 'decimal', maxlength: '6', placeholder: rot, 'aria-label': rot + ' ' + titulo });
+      inp.value = destino.map(function (f) { return dato(f.refs[k].value); }).filter(String)[0] || ''; inp.disabled = o.bloqueado;
+      var caja = conRotulo(inp, rot, false), pasar = function () {
+        destino.forEach(function (f) { f.refs[k].value = inp.value; if (f.refs[k].tagName) f.refs[k].dispatchEvent(new Event('input', { bubbles: true })); });
+        caja.hidden = !!oculta && !inp.value;
+      };
+      inp.addEventListener('input', function () { pasar(); if (oculta) caja.hidden = false; o.alEscribir(); });
+      if (!o.bloqueado) borrCasilla(o.bk, inp, 'F|' + titulo + '|' + dato(filas[0].e.ejercicio) + '|' + k + (oculta ? '|' + dato(destino[0].e.ejercicio) : ''), o.claves, o.repos);
+      caja.hidden = !!oculta && !inp.value;
+      poner.push(function () { if (inp.value) pasar(); });
+      return { caja: caja, usar: function (x) { inp.value = String(x).replace('.', ','); inp.dispatchEvent(new Event('input', { bubbles: true })); } };
+    };
+    var rpe = campo('rpe', 'RPE', filas), fc = campo('fc', 'FC', filas), vels = [], cajasV = [];
+    filas.forEach(function (f) {
+      if (f.e.esTiempo || (f.e.mon && f.e.mon.ver[0] !== 'carga')) return;   // la VMP sigue un disco: solo ejercicios con carga
+      var n = dato(f.e.cambio || f.e.ejercicio), c = campo('vmp', 'VMP', [f], true);
+      cajasV.push(h('div', { clase: 'serie' }, [c.caja])); c.caja.firstChild.textContent = 'VMP · ' + n;
+      vels.push(['Medir velocidad' + (filas.length > 1 ? ' · ' + n : ''), n, c.usar]);
+    });
+    linea.appendChild(rpe.caja); linea.appendChild(fc.caja);
+    if (!o.bloqueado && !soloMirar()) { linea.appendChild(conRotulo(botonCamara(titulo, '', vels, fc.usar), '\u00a0', false, false)); linea.lastChild.classList.add('cam'); }
+    return { nodo: h('div', { clase: 'cuadroFormato' }, [h('div', { clase: 'nombre', texto: 'Monitoreo del formato' }), h('div', { clase: 'detalle', texto: '¿Qué tan duro fue el bloque completo? 0 = nada · 10 = máximo.' }), linea].concat(cajasV)),
+      pasar: function () { poner.forEach(function (f) { f(); }); } };
+  }
+  /**
+   * Formato que no es AMRAP. Con series en el plan (Tabata, intervalos), cada una se anota como siempre y el cuadro usa la última.
+   * Sin series (EMOM), se anotan los minutos o rondas hechos y cada ejercicio queda como su serie 1 con sus reps totales.
+   */
+  function pintarFormato(titulo, ejs, filasSerie, num0) {
+    var caja = h('div'), esEntr = estado.datos.rol === 'entrenador', nombre = titulo || 'Formato';
+    var info = ejs.map(function (e, k) {
+      var antes = filasSerie.length, fila = pintarEjercicio(e, filasSerie, num0 + k, formatoDe(e).nota), propias = filasSerie.slice(antes);
+      var ya = (e.hechas || []).filter(function (x) { return x.n === 1; })[0] || null;
+      caja.appendChild(fila);
+      return { e: e, fila: fila, ya: ya, k: k, fs: propias.filter(function (f) { return f.cuenta; }).pop() || propias.pop() || null, plan: e.esTiempo ? (segDeTiempo(e.reps) || 0) : (parseInt(e.reps, 10) || 0),
+        par: /\bimpar/i.test(dato(e.notas)) ? 'impar' : /\bpar(es)?\b/i.test(dato(e.notas)) ? 'par' : '' };
+    });
+    if (futuro()) return caja;
+    var sinSeries = info.filter(function (x) { return !x.fs; }), conPlan = sinSeries.filter(function (x) { return x.plan; });
+    var bloqueado = !esEntr && info.some(function (x) { return x.fs ? x.fs.bloqueado : x.ya && String(x.ya.autor).toLowerCase() === 'entrenador'; });
+    var ctx = { ref: estado.ref, fecha: estado.fecha, bk: borrClave() }, repos = [], claves = [], reloj = null;
+    var emom = /\bemom\b/i.test(titulo), inT = null, t0 = '', mT = emom ? titulo.match(/(\d{1,3})\s*(?:min|')/i) : dato(ejs[0].notas).match(/(\d{1,2})\s*(?:rondas|vueltas|RFT)/i), meta = mT ? mT[1] : '';
+    if (conPlan.length) {
+      var rondas = conPlan.map(function (x) { var r = x.ya ? dato(x.ya.reps) : ''; return r === '' ? null : Math.round((x.e.esTiempo ? segDeTiempo(r) || 0 : parseInt(r, 10) || 0) / x.plan); });
+      var de = function (p) { var i = conPlan.map(function (x) { return x.par; }).indexOf(p); return i < 0 ? null : rondas[i]; };
+      if (rondas.some(function (r) { return r !== null; })) t0 = String(emom && de('impar') !== null && de('par') !== null ? de('impar') + de('par') : Math.max.apply(null, rondas));
+      inT = h('input', { type: 'text', inputmode: 'numeric', maxlength: '3', placeholder: meta || '0', 'aria-label': (emom ? 'Minutos hechos ' : 'Rondas hechas ') + nombre }); inT.value = t0; inT.disabled = bloqueado;
+      if (!bloqueado) borrCasilla(ctx.bk, inT, 'F|' + nombre + '|' + dato(ejs[0].ejercicio) + '|total', claves, repos);
+    }
+    var total = function (x) {   // reps (o tiempo) de ese ejercicio en todo el formato
+      if (inT.value === t0) return x.ya ? dato(x.ya.reps) : '';
+      if (!inT.value.trim()) return '';
+      var t = Math.min(120, parseInt(inT.value, 10) || 0), r = (emom && x.par ? (x.par === 'impar' ? Math.ceil(t / 2) : Math.floor(t / 2)) : t) * x.plan;
+      return x.e.esTiempo ? Math.floor(r / 60) + ':' + ('0' + r % 60).slice(-2) : String(Math.min(500, r));
+    };
+    sinSeries.forEach(function (x) {
+      var refs = {}; CAMPOS.forEach(function (c) { refs[c[0]] = { value: x.ya ? dato(x.ya[c[0]]) : '' }; });
+      if (x.plan) refs.reps = { get value() { return total(x); } };
+      x.fs = { e: x.e, n: 1, refs: refs, bloqueado: bloqueado, conCarga: false, cuenta: !!x.plan, claves: claves, inicial: CAMPOS.map(function (c) { return refs[c[0]].value; }).join('|') };
+      filasSerie.push(x.fs);
+    });
+    var filas = info.map(function (x) { return x.fs; });
+    var marcar = function () {
+      conPlan.forEach(function (x) { var ok = !!inT.value.trim(); x.fila.circulo.className = 'circulo' + (ok ? ' listo' : ''); x.fila.circulo.textContent = ok ? '✓' : String(num0 + x.k); });
+      if (bT) bT.classList.toggle('hecha', !!inT.value.trim());
+      actualizarAvance();
+    };
+    var alEscribir = function () {
+      marcar(); clearTimeout(reloj);
+      if (!soloMirar()) reloj = setTimeout(function () { guardarAuto(sinSeries.map(function (x) { return x.fs; }), nombre, ctx); }, AUTO_MS);
+    };
+    var cuadro = cuadroFormato(nombre, filas, { bloqueado: bloqueado, bk: ctx.bk, claves: claves, repos: repos, alEscribir: alEscribir }), bT = null;
+    if (inT) {
+      inT.addEventListener('input', alEscribir);
+      bT = h('button', { clase: 'nserie', type: 'button', texto: '✓', title: 'Completo, como el plan', 'aria-label': 'Marcar el formato completo, como el plan' });
+      if (!meta || bloqueado || soloMirar()) bT.disabled = true;
+      bT.addEventListener('click', function () { inT.value = inT.value.trim() === meta ? '' : meta; inT.dispatchEvent(new Event('input', { bubbles: true })); });
+      cuadro.nodo.insertBefore(h('div', { clase: 'serie' }, [bT, conRotulo(inT, emom ? 'minutos hechos' : 'rondas hechas', false)]), cuadro.nodo.children[1]);
+    }
+    if (bloqueado) cuadro.nodo.appendChild(h('div', { clase: 'detalle', texto: 'anotado por tu entrenador' }));
+    caja.appendChild(cuadro.nodo);
+    info.forEach(function (x) { if (x.fs && x.fs.claves !== claves) x.fs.claves = (x.fs.claves || []).concat(claves); });
+    if (borrReponer(ctx.bk, repos)) { cuadro.pasar(); alEscribir(); } else if (inT) marcar();
     return caja;
   }
 
@@ -2801,7 +2922,7 @@ var Evolucion = (function () {
   function menuCerrar(animado) {
     var p = $('menuPanel'); menuPide++; clearTimeout(menuReloj);
     if (p.hidden) return;
-    function fin() { p.classList.remove('cerrando'); p.hidden = true; claveEnSuSitio(); vaciar($('menuCuerpo')); }
+    function fin() { p.classList.remove('cerrando'); p.hidden = true; claveEnSuSitio(); vaciar($('menuCuerpo')); vaciar($('menuPie')); $('menuPie').hidden = true; }
     if (!animado) { fin(); return; }
     p.classList.add('cerrando'); menuReloj = setTimeout(fin, 240);
   }
@@ -2864,7 +2985,7 @@ var Evolucion = (function () {
       if (!d.tests.length) c.appendChild(h('p', { clase: 'suave', texto: 'No hay tests para mostrar.' }));
       d.tests.forEach(function (t) { c.appendChild(pintarTest(t, true)); });
       var b = h('button', { clase: 'primario', type: 'button', texto: estado.datos.rol === 'entrenador' ? 'Anotar resultados' : 'Ver más evaluaciones' });
-      b.addEventListener('click', function () { cargarEvaluacion(false); }); c.appendChild(b);
+      b.addEventListener('click', function () { cargarEvaluacion(false); }); $('menuPie').appendChild(b); $('menuPie').hidden = false;   // fijo abajo
     });
   });
   $('btnCambiarClave').addEventListener('click', function () {
@@ -2972,6 +3093,7 @@ var Evolucion = (function () {
   function pintarGrafico(d) {
     $('grafTitulo').textContent = d.titulo;
     var per = $('grafPeriodos'); vaciar(per);
+    per.hidden = d.opciones.length < 2;
     d.opciones.forEach(function (o) {
       var b = h('button', { type: 'button', texto: o.texto, 'aria-pressed': o.clave === d.ventana ? 'true' : 'false' });
       b.addEventListener('click', function () { abrirGrafico(d.id, o.clave); });
@@ -3328,10 +3450,19 @@ var Evolucion = (function () {
       }
       var filasSerie = [];
       // Ejercicios seguidos con la misma nota «AMRAP de N min» van juntos en un bloque (vueltas + reps extra + kg de cada uno).
-      var secc = caja, secTxt = null;
+      var secc = caja, secTxt = null, nomF = null;
       for (var i = 0; i < s.ejercicios.length; ) {
-        if (dato(s.ejercicios[i].bloque).trim() !== secTxt) { secTxt = dato(s.ejercicios[i].bloque).trim(); secc = seccionBloque(secTxt, caja); }
+        if (dato(s.ejercicios[i].bloque).trim() !== secTxt) { secTxt = dato(s.ejercicios[i].bloque).trim(); secc = seccionBloque(secTxt, caja); nomF = null; }
         var m = amrapDe(s.ejercicios[i]), j = i + 1;
+        if (/^formato/i.test(secTxt)) {   // bajo «Formato», el nombre (EMOM de 10 min); los ejercicios seguidos del mismo formato van juntos
+          var tF = formatoDe(s.ejercicios[i]).titulo;
+          if (tF && tF !== nomF) secc.appendChild(h('div', { clase: 'nomFormato', texto: tF }));
+          nomF = tF;
+          if (!m) {
+            while (j < s.ejercicios.length && !amrapDe(s.ejercicios[j]) && dato(s.ejercicios[j].bloque).trim() === secTxt && (!dato(s.ejercicios[j].notas).trim() || formatoDe(s.ejercicios[j]).titulo === tF)) j++;
+            secc.appendChild(pintarFormato(tF, s.ejercicios.slice(i, j), filasSerie, i + 1)); i = j; continue;
+          }
+        }
         if (!m) { secc.appendChild(pintarEjercicio(s.ejercicios[i], filasSerie, i + 1)); i++; continue; }
         while (j < s.ejercicios.length && amrapDe(s.ejercicios[j]) === m && dato(s.ejercicios[j].bloque).trim() === secTxt) j++;
         secc.appendChild(pintarAmrap(m, s.ejercicios.slice(i, j), filasSerie, i + 1));
@@ -3709,8 +3840,7 @@ var Evolucion = (function () {
       if (a && (!s || s > 36000)) { mal.textContent = 'Revisa las horas: la sesión no puede durar más de 10 horas.'; return; }
       r.ini = a; r.fin = f; cerrar(); alEnviar(r);
     });
-    c.appendChild(mal); c.appendChild(b);
-    cerrar = desplegar($('btnFinalizar'), corrige ? 'Corregir respuestas' : '¿Cómo estuvo la sesión?', c);
+    cerrar = desplegar($('btnFinalizar'), corrige ? 'Corregir respuestas' : '¿Cómo estuvo la sesión?', c, 0, [mal, b]);
   }
 
   /* ---------- finalizar sesion ---------- */
