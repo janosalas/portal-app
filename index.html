@@ -3064,6 +3064,7 @@ var Evolucion = (function () {
       var ys = todos.map(function (p) { return p.y; }); if (d.banda) ys.push(d.banda.min, d.banda.max);
       y0 = Math.min.apply(null, ys); y1 = Math.max.apply(null, ys);
       if (d.unidad === '%' && d.id === 'wellness') { y0 = 0; y1 = 100; }   // índice: siempre 0-100
+      else if (d.rango) { y0 = d.rango[0]; y1 = d.rango[1]; }
       else { var aire = (y1 - y0) * .12 || Math.abs(y1) * .05 || 1; y0 -= aire; y1 += aire; }
       Y = ejeY(y0, y1, mt, H - mb); ejeX();
       if (d.banda) svg.appendChild(s('rect', { x: ml, y: Y(d.banda.max), width: W - ml - mr, height: Math.max(1, Y(d.banda.min) - Y(d.banda.max)), 'class': 'banda' }));
